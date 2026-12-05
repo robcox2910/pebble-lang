@@ -1280,8 +1280,12 @@ class VirtualMachine:
         arg = args[0]
         if not isinstance(arg, GeneratorObject):
             self._runtime_error("next() requires a generator")
+        call = self._current_instruction
         result = self._advance_generator(arg)
         if arg.exhausted:
+            # Running the generator moved the current instruction into its
+            # body; point the error back at the next() call that ran out.
+            self._current_instruction = call
             self._runtime_error("Generator is exhausted")
         self._stack.append(result)
 
@@ -1317,6 +1321,7 @@ class VirtualMachine:
         can inspect it and decide what to do.
         """
         awaited = self._stack.pop()
+        depth = len(self._frames)
         frame = self._frames.pop()
         coro = frame.coroutine
         if coro is None:
@@ -1326,12 +1331,26 @@ class VirtualMachine:
         coro.variables = dict(frame.variables)
         coro.cells = dict(frame.cells)
         coro.awaited_value = awaited
+        # Take this coroutine's stack values and open try blocks with it, so
+        # other tasks that run while it waits can't use (or catch with) them.
+        coro.saved_stack = self._stack[coro.stack_base :]
+        del self._stack[coro.stack_base :]
+        coro.saved_handlers = [
+            (handler.handler_ip, handler.stack_depth - coro.stack_base)
+            for handler in self._exception_handlers
+            if handler.frame_depth >= depth
+        ]
+        self._exception_handlers[:] = [
+            handler for handler in self._exception_handlers if handler.frame_depth < depth
+        ]
 
     def _advance_coroutine(self, coro: CoroutineObject, send_value: Value) -> None:
         """Resume a coroutine, run until AWAIT or RETURN.
 
         If resuming (not first run), push *send_value* onto the stack so it
-        becomes the result of the ``await`` expression.
+        becomes the result of the ``await`` expression. If an error is
+        waiting for the coroutine (the coroutine it awaited failed), throw
+        it at the ``await`` instead, so the coroutine's own ``try`` can catch it.
         """
         frame = Frame(
             code=coro.code,
@@ -1340,12 +1359,41 @@ class VirtualMachine:
             cells=dict(coro.cells),
         )
         frame.coroutine = coro
-        # Push send_value if resuming (ip > 0 means we've run before)
-        if coro.ip > 0:
-            self._stack.append(send_value)
         depth = len(self._frames)
         self._frames.append(frame)
+        coro.stack_base = len(self._stack)
+        self._stack.extend(coro.saved_stack)
+        coro.saved_stack = []
+        for handler_ip, stack_offset in coro.saved_handlers:
+            self._exception_handlers.append(
+                _ExceptionHandler(
+                    handler_ip=handler_ip,
+                    stack_depth=coro.stack_base + stack_offset,
+                    frame_depth=depth + 1,
+                )
+            )
+        coro.saved_handlers = []
+        if coro.has_pending_error:
+            error = coro.pending_error
+            coro.has_pending_error = False
+            coro.pending_error = None
+            self._throw_into_coroutine(error, depth)
+        elif coro.ip > 0:
+            # ip > 0 means we've run before
+            self._stack.append(send_value)
         self._execute(min_depth=depth)
+
+    def _throw_into_coroutine(self, error: Value, depth: int) -> None:
+        """Throw *error* at the coroutine frame just above *depth*.
+
+        Its own ``try`` catches it; otherwise the error leaves the coroutine.
+        """
+        previous_min = self._min_depth
+        self._min_depth = depth
+        try:
+            self._unwind_exception(error)
+        finally:
+            self._min_depth = previous_min
 
     def _run_event_loop(self, main_task: CoroutineObject) -> Value:
         """Run the cooperative event loop until the main task completes.
@@ -1381,12 +1429,24 @@ class VirtualMachine:
                 continue
 
             send_value = task.result if task.ip > 0 else None
+            stack_depth = len(self._stack)
+            frame_depth = len(self._frames)
 
             try:
                 self._advance_coroutine(task, send_value)
             except (_PebbleThrowError, PebbleRuntimeError) as exc:
                 self._fail_task(task, exc)
-                raise
+                if task.awaiter is None:
+                    raise
+                # Hand the error to the coroutine that awaited this one.
+                self._clear_task_state(stack_depth, frame_depth)
+                task.awaiter.pending_error = (
+                    exc.value if isinstance(exc, _PebbleThrowError) else exc.message
+                )
+                task.awaiter.has_pending_error = True
+                _enqueue(task.awaiter)
+                continue
+            self._clear_task_state(stack_depth, frame_depth)
 
             tick, seq = self._route_completed_task(
                 task,
@@ -1424,18 +1484,27 @@ class VirtualMachine:
 
         return tick
 
+    def _clear_task_state(self, stack_depth: int, frame_depth: int) -> None:
+        """Drop whatever a task left on the stacks once it has paused, finished or failed."""
+        del self._stack[stack_depth:]
+        del self._frames[frame_depth:]
+        self._exception_handlers[:] = [
+            handler for handler in self._exception_handlers if handler.frame_depth <= frame_depth
+        ]
+
     @staticmethod
     def _fail_task(
         task: CoroutineObject,
         exc: _PebbleThrowError | PebbleRuntimeError,
     ) -> None:
-        """Mark *task* (and its awaiter) as failed after an exception."""
+        """Mark *task* as failed after an exception.
+
+        Its awaiter (if any) isn't failed here: the error is thrown into it
+        next, and it fails only if it doesn't catch the error.
+        """
         error_msg = exc.value if isinstance(exc, _PebbleThrowError) else exc.message
         task.state = "failed"
         task.error = _show(error_msg)
-        if task.awaiter is not None:
-            task.awaiter.state = "failed"
-            task.awaiter.error = task.error
 
     @staticmethod
     def _route_completed_task(

@@ -12,7 +12,7 @@ single source of truth.
 
 import math
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from pebble.bytecode import CodeObject
 from pebble.errors import PebbleRuntimeError
@@ -143,6 +143,13 @@ class CoroutineObject:
         error: Error message if failed.
         awaiter: The coroutine waiting on this one's result.
         awaited_value: The value that was awaited (set by AWAIT opcode).
+        saved_stack: Values this coroutine had on the operand stack when it
+            paused (for example the ``1`` in ``1 + await f()``).
+        saved_handlers: This coroutine's open ``try`` blocks when it paused,
+            as ``(handler_ip, stack_offset)`` pairs.
+        stack_base: Operand-stack size when this coroutine last resumed.
+        pending_error: An error to throw into this coroutine when it resumes.
+        has_pending_error: Whether ``pending_error`` is set (``null`` can be thrown).
 
     """
 
@@ -155,6 +162,11 @@ class CoroutineObject:
     error: str | None = None
     awaiter: CoroutineObject | None = None
     awaited_value: Value = None
+    saved_stack: list[Value] = field(default_factory=lambda: [])
+    saved_handlers: list[tuple[int, int]] = field(default_factory=lambda: [])
+    stack_base: int = 0
+    pending_error: Value = None
+    has_pending_error: bool = False
 
 
 @dataclass(frozen=True)
