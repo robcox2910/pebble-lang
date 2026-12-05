@@ -99,5 +99,10 @@ Or get the whole series at once with `pip install fromscratch-pystack`. To read 
 
 ## Let's Start!
 
+Want to build one yourself first? The
+[step-by-step tutorial](tutorial.md) has you write a tiny language of
+your own, with a lexer, a parser that knows `*` comes before `+`, an
+evaluator, variables and `print`, in plain Python.
+
 Head to [Lexer](concepts/lexer.md) to see how source code gets
 broken into tokens -- the first step on the assembly line.
