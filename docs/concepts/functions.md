@@ -1,3 +1,8 @@
+---
+title: "Functions: reusable recipes in Pebble"
+description: "How to write and call functions in Pebble, with parameters, return values, default arguments and recursion, explained with recipe cards."
+---
+
 # Functions
 
 ## What Is a Function?
@@ -281,3 +286,7 @@ returns a **coroutine** that the event loop will execute later. See
 | `return` | Handing back the finished dish |
 | Function call `()` | Using a recipe |
 | Async function | A recipe the kitchen runs in the background |
+
+## What's Next
+
+With the language in place, [Semantic Analysis](analyzer.md) is the stage that checks a program makes sense before it runs: every variable declared, every call with the right number of arguments.

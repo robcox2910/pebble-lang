@@ -1,3 +1,8 @@
+---
+title: "Tokens: the pieces a program is cut into"
+description: "What tokens are, why a compiler cuts source code into labelled pieces first, and the tokens Pebble uses, explained with Lego bricks."
+---
+
 # Tokens
 
 ## What Is a Token?
@@ -12,7 +17,7 @@ which is just a long string of characters -- and sorts each piece into a
 labelled category. The number `42` becomes an "integer token". The word `let`
 becomes a "keyword token". The symbol `+` becomes an "operator token".
 
-This sorting step is called **tokenization** (or *lexical analysis*, if you
+This sorting step is called **tokenisation** (or *lexical analysis*, if you
 want the fancy name), and the program that does it is called a **lexer**.
 
 ## Why Not Just Read Characters?
@@ -72,7 +77,7 @@ them as variable names because they already mean something:
 | `CASE` | `case` | Define one arm of a match block |
 | `STRUCT` | `struct` | Define a data-only type with fields |
 | `CLASS` | `class` | Define a type with fields and methods |
-| `CONST` | `const` | Declare an immutable variable |
+| `CONST` | `const` | Declare a variable that can't be changed |
 | `TRY` | `try` | Start an error-handling block |
 | `CATCH` | `catch` | Handle an error from the try block |
 | `FINALLY` | `finally` | Code that always runs, error or not |
@@ -183,3 +188,7 @@ pieces. The `EOF` token sits at the start of line 2, just after the newline.
 `INTEGER` is followed straight away by `EOF` at line 1, column 11.) Each one knows exactly what it is and where it came from. The parser
 (which we'll meet soon) can now work with these tidy, sorted bricks instead of
 raw characters.
+
+## What's Next
+
+The [Lexer](lexer.md) is the part of Pebble that does the cutting: it reads your code one character at a time and hands out tokens.

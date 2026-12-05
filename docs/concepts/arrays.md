@@ -1,3 +1,8 @@
+---
+title: "Arrays and lists: rows of numbered boxes"
+description: "How Pebble lists work: making them, reading and changing items by position, slicing, adding and removing, and looping over them."
+---
+
 # Arrays
 
 An **array** (Pebble calls them **lists**) is an ordered collection of values.
@@ -28,7 +33,7 @@ print(mixed)   # prints: [1, hello, true]
 ```
 
 If you want Pebble to check that every element is the same type, you
-can use a [parameterized type annotation](type-annotations.md#list-with-an-element-type)
+can use a [parameterised type annotation](type-annotations.md#list-with-an-element-type)
 like `List[Int]`.
 
 You can even put lists inside lists:
@@ -175,7 +180,7 @@ But a step of zero is an error (you'd never move forward!):
 print(xs[::0])   # Error: Slice step cannot be zero
 ```
 
-### Slicing strings
+### Slicing Strings
 
 Slicing works on strings just the same way:
 
@@ -185,7 +190,7 @@ print(s[1:4])    # prints: ell
 print(s[::-1])   # prints: olleh
 ```
 
-### Slicing creates a copy
+### Slicing Creates a Copy
 
 Slicing always produces a **new** list (or string). The original stays
 untouched:
@@ -198,7 +203,7 @@ print(xs[0])   # prints: 10  (original unchanged)
 ```
 
 Under the hood the compiler pushes the target, start, stop, and step onto
-the stack, then emits a `SLICE_GET` instruction. The VM uses Python's built-in
+the stack (the [VM](vm.md)'s pile of values), then emits a `SLICE_GET` instruction. The VM uses Python's built-in
 slice machinery to do the heavy lifting — handling negative indices, clamping,
 and stepping all in one go.
 
@@ -372,3 +377,7 @@ Here's how `let xs = [1, 2]` travels through the whole pipeline:
    `xs`
 
 Every feature in Pebble follows this same path from text to running code.
+
+## What's Next
+
+[String Methods](strings.md) are the tools every piece of text carries with it, like `upper()`, `split()` and `replace()`.

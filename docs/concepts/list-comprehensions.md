@@ -1,3 +1,8 @@
+---
+title: "List comprehensions: build a list in one line"
+description: "How Pebble list comprehensions transform and filter values from a range, list, string or generator into a new list, explained with an assembly line."
+---
+
 # List Comprehensions
 
 ## The Assembly Line
@@ -71,7 +76,7 @@ print(big_squares)   # prints: [9, 16, 25]
 
 ## Practical Examples
 
-### Even numbers
+### Even Numbers
 
 ```pebble
 let evens = [x for x in range(10) if x % 2 == 0]
@@ -85,7 +90,7 @@ let countdown = [10 - i for i in range(5)]
 print(countdown)   # prints: [10, 9, 8, 7, 6]
 ```
 
-### Using range with two or three arguments
+### Using `range` with Two or Three Arguments
 
 All three `range()` forms work inside comprehensions:
 
@@ -165,7 +170,8 @@ roughly this sequence:
       hidden list.
 5. After the loop, load `$comp_0` back onto the stack.
 
-The `LIST_APPEND` instruction is the only new opcode. Everything else
+The `LIST_APPEND` instruction is the only new opcode (bytecode instruction
+name; see [Compiler](compiler.md)). Everything else
 reuses the existing `for`-loop machinery.
 
 ## Summary
@@ -176,3 +182,7 @@ reuses the existing `for`-loop machinery.
 | `for var in iterable` | `for x in range(5)`  | Produce raw values              |
 | `if condition`        | `if x > 2`           | Keep only matching values       |
 | Result                | `[...]`              | A new list of transformed items |
+
+## What's Next
+
+[Tuple Unpacking](tuple-unpacking.md) takes several values out of a list into separate variables in one go.

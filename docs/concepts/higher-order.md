@@ -1,3 +1,8 @@
+---
+title: "Higher-order functions: map, filter and reduce"
+description: "How Pebble functions can be passed around like any other value, and how map, filter and reduce use them, explained with an assembly line."
+---
+
 # Higher-Order Functions
 
 A **higher-order function** is a function that takes another function as an
@@ -163,7 +168,8 @@ The closure `times3` remembers `factor = 3` from when it was created.
 
 ## Error Handling
 
-All three functions check their arguments at runtime:
+All three functions check their arguments at runtime (while the program
+runs):
 
 - The first argument must be a function (a closure). Passing a number or
   string gives an error.
@@ -184,7 +190,8 @@ Here's how it works:
 
 1. **VM-level builtins** — `map`, `filter`, and `reduce` are implemented as
    methods on the `VirtualMachine` class itself, not as standalone handler
-   functions. This gives them access to the VM's stack and frame management.
+   functions. This gives them access to the [VM](vm.md)'s stack (its pile of
+   values) and frames (its records of function calls).
 
 2. **`_call_callable` helper** — A method that takes a closure and some
    arguments, sets up a new call frame, runs the VM's execution loop until
@@ -211,3 +218,7 @@ Main execution loop
 
 This design means any closure — including ones that capture variables from
 outer scopes — works correctly as a callback.
+
+## What's Next
+
+[Error Handling](error-handling.md) shows how a program can catch a problem while it runs and carry on, with `try`, `catch` and `throw`.

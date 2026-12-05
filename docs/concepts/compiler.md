@@ -254,7 +254,7 @@ while i < $for_limit_0 {
 ### Break and Continue
 
 `break` and `continue` are compiled using the same `JUMP` instruction --
-no new opcodes needed! The trick is knowing *where* to jump.
+no new opcodes (instruction names, like `JUMP`) needed! The trick is knowing *where* to jump.
 
 **Break** exits the loop, so it jumps to the instruction *after* the loop.
 **Continue** skips to the next iteration:
@@ -381,9 +381,6 @@ just knows the function exists so it can `CALL` it later.
 | `PRINT` | — | Pop and print the top value |
 | `HALT` | — | Stop the program |
 
-## What Happens Next?
+## What's Next
 
-After the compiler produces bytecode, the [Optimizer](optimizer.md)
-makes a pass over the instructions to simplify them — pre-computing
-constant expressions and removing unreachable code — before handing
-them to the VM.
+After the compiler produces bytecode, the [Optimizer](optimizer.md) makes a pass over the instructions to simplify them, working out constant sums early and removing steps that can never run, before handing them to the VM.

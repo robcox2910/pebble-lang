@@ -1,16 +1,20 @@
+---
+title: "String methods: tools that come with text"
+description: "Pebble's string methods such as upper, split, replace and strip, escape sequences like \\n, and how the VM runs a method call."
+---
+
 # String Methods
 
 Strings aren't just blobs of text — they come with a toolbox of **methods**
 you can call using dot notation. A method is like a function that belongs to
 a value: you write the value, a dot, the method name, and parentheses.
+Think of it like giving instructions to the string itself: *"Hey string,
+strip off your extra spaces!"*
 
 ```pebble
 let greeting = "  Hello, World!  "
 print(greeting.strip())   # prints: Hello, World!
 ```
-
-Think of it like giving instructions to the string itself: *"Hey string,
-strip off your extra spaces!"*
 
 !!! note
     Dot-notation methods work the same way on every type that supports them.
@@ -224,14 +228,14 @@ Passing `0` gives an empty string. Negative numbers are an error.
 
 ## Using Methods with Other Features
 
-### In string interpolation
+### In String Interpolation
 
 ```pebble
 let name = "alice"
 print("Hello, {name.upper()}!")   # prints: Hello, ALICE!
 ```
 
-### In conditions
+### In Conditions
 
 ```pebble
 let filename = "photo.png"
@@ -240,7 +244,7 @@ if filename.ends_with(".png") {
 }
 ```
 
-### In loops
+### In Loops
 
 ```pebble
 let csv = "10,20,30"
@@ -278,14 +282,19 @@ When you write `s.upper()`, here's the journey:
 1. **Lexer** — sees the `.` and produces a `DOT` token between the
    identifier and the method name.
 2. **Parser** — recognises the dot-method-parentheses pattern and builds a
-   `MethodCall` AST node (target = `s`, method = `"upper"`, args = `[]`).
+   `MethodCall` [AST](ast.md) node (target = `s`, method = `"upper"`, args = `[]`).
 3. **Analyzer** — checks that `"upper"` is a known method and that you passed
    the right number of arguments.
 4. **Compiler** — pushes the target onto the stack, pads any missing optional
-   arguments with a sentinel value, then emits `CALL_METHOD "upper"`.
+   arguments with a sentinel value (a special marker that means "not
+   given"), then emits `CALL_METHOD "upper"`.
 5. **VM** — pops the arguments and target, looks at the target's type to pick
    the right handler, calls it, and pushes the result back.
 
 Think of `CALL_METHOD` like a waiter at a restaurant: you hand over your
 order (the method name) and your plate (the target), and the waiter delivers
 the result back to your table (the stack).
+
+## What's Next
+
+[Dictionaries](dicts.md) store values under names you choose, like a phone book.

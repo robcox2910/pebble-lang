@@ -1,3 +1,8 @@
+---
+title: "The abstract syntax tree (AST), explained simply"
+description: "What an abstract syntax tree is, why compilers turn code into a tree, and the node types Pebble uses, explained with Lego models."
+---
+
 # The Abstract Syntax Tree (AST)
 
 ## From Bricks to a Model
@@ -88,7 +93,7 @@ nodes:
 | `ImportStatement` | `import "helpers.pbl"` | The module path (a file or built-in module name) |
 | `FromImportStatement` | `from "utils.pbl" import add` | The path and the names to import |
 | `StructDef` | `struct Point { x, y }` | The name and list of fields |
-| `ConstAssignment` | `const PI = 3` | Like Assignment, but immutable |
+| `ConstAssignment` | `const PI = 3` | Like Assignment, but can't be changed later |
 | `UnpackAssignment` | `let a, b = [1, 2]` | Destructure a list into variables |
 | `UnpackConstAssignment` | `const a, b = [1, 2]` | Destructure into immutable variables |
 | `UnpackReassignment` | `a, b = [3, 4]` | Destructure into existing variables |
@@ -174,3 +179,7 @@ Program
 
 The flat text has been transformed into a structured tree that the rest of the
 compiler can walk through, node by node.
+
+## What's Next
+
+The [Parser](parser.md) is the part that builds this tree from the tokens, and works out that `*` comes before `+`.

@@ -1,3 +1,8 @@
+---
+title: "Closures: functions with a backpack"
+description: "What a closure is, how a Pebble function made inside another one remembers its variables, and how the compiler and VM keep them alive."
+---
+
 # Closures
 
 A **closure** is a function that remembers variables from the place where it
@@ -91,7 +96,8 @@ it marks that variable as **captured**:
    storage instead of its local variables.
 3. **MAKE_CLOSURE** — When the inner function definition runs, the VM creates
    a `Closure` object that bundles the function's compiled code with references
-   to the Cells from the outer function's frame.
+   to the Cells from the outer function's frame (the VM's record of one
+   function call and its variables; see [VM](vm.md#frames-bookmarks-for-function-calls)).
 
 ```
 Outer function's frame          Closure object
@@ -106,6 +112,9 @@ Because the Cell is **shared** (not copied), when the closure mutates `count`,
 the outer function sees the change too — and vice versa.
 
 ### New Opcodes
+
+An opcode is the name of one bytecode instruction (see
+[Compiler](compiler.md)). Closures add three:
 
 | Opcode | Operand | What it does |
 |--------|---------|--------------|
@@ -149,11 +158,16 @@ print(type(add5)) # prints: fn
 The `type()` function returns `"fn"` for closures, and printing a closure
 shows `<fn name>`.
 
-Closures work perfectly as callbacks for [higher-order
+Closures work perfectly as callbacks (functions you hand to another
+function for it to call) for [higher-order
 functions](higher-order.md) like `map`, `filter`, and `reduce`.
 
 ## See Also
 
 - [Closures as Classes](closures-as-classes.md) -- see how closures can
   emulate objects with private state and methods, and why classes are
-  syntactic sugar for this pattern.
+  syntactic sugar (a tidier way to write the same thing) for this pattern.
+
+## What's Next
+
+[Higher-Order Functions](higher-order.md) take other functions as arguments, like `map`, `filter` and `reduce`.

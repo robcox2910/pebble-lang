@@ -1,3 +1,8 @@
+---
+title: "Error messages that point at the mistake"
+description: "How Pebble's error messages show the line, the column and a caret under the mistake, and which part of the compiler raises each kind of error."
+---
+
 # Error Messages
 
 ## Why Do Errors Matter?
@@ -19,7 +24,7 @@ Pebble has a family of error types, one for each stage of the compiler:
 | **LexerError** | Scanning characters | Unterminated string `"hello` |
 | **ParseError** | Arranging tokens into a tree | Missing closing `)` |
 | **SemanticError** | Checking the tree for logic mistakes | Using a variable that doesn't exist |
-| **PebbleRuntimeError** | Running the bytecode | Dividing by zero |
+| **PebbleRuntimeError** | Running the [bytecode](compiler.md) (the numbered instructions) | Dividing by zero |
 | **PebbleImportError** | Loading a module | File not found, circular import |
 
 All of them are part of the same family: each one is a kind of `PebbleError`,
@@ -103,3 +108,7 @@ Two errors, reported together, with a blank line between them.
 | Line & column | "Page 3, second paragraph, fifth word" |
 | Caret pointer | A red arrow drawn under the mistake |
 | ErrorCollector | A box that holds several mistakes so they can be marked at once |
+
+## What's Next
+
+Now the tokens get built into something bigger. [The Abstract Syntax Tree](ast.md) is the tree-shaped model the parser makes from them.

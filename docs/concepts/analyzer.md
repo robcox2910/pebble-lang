@@ -1,3 +1,8 @@
+---
+title: "Semantic analysis: checking a program makes sense"
+description: "How Pebble's semantic analyzer checks a program makes sense before it runs: scopes, shadowing, undeclared variables and argument counts."
+---
+
 # Semantic Analysis
 
 ## What Is Semantic Analysis?
@@ -266,3 +271,7 @@ print(process(4))            # Prints 6
 | Undeclared variable | Trying to pick up a package that isn't addressed to you |
 | Argument count | A recipe that needs exactly 2 eggs -- you can't use 1 or 3 |
 | Return outside function | Trying to "send back" when nobody asked you a question |
+
+## What's Next
+
+The [Compiler](compiler.md) turns the checked tree into bytecode, the numbered steps the virtual machine follows.

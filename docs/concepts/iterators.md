@@ -1,3 +1,8 @@
+---
+title: "Iterators and generators: one value at a time"
+description: "How Pebble generators use yield to produce values one at a time, how next() and for loops use them, and how the VM pauses and resumes them."
+---
+
 # Iterators & Generators
 
 ## The Lazy Assembly Line
@@ -63,7 +68,7 @@ let g = count_up(3)
 print(type(g))   # prints: generator
 ```
 
-## The yield Keyword
+## The `yield` Keyword
 
 `yield` is the magic word. When the generator reaches a `yield`:
 
@@ -158,7 +163,8 @@ counted loop it always has -- no iterator objects needed.
 
 ### Lists, Strings, and Generators
 
-For everything else, the compiler emits two new opcodes:
+For everything else, the compiler emits two new opcodes (bytecode
+instructions; see [Compiler](compiler.md)):
 
 - **GET_ITER** -- converts a list or string into a `SequenceIterator`
   (an object that tracks the current position). Generators are already
@@ -184,7 +190,8 @@ When you call a generator function:
    function's code, parameters, and an instruction pointer set to the
    start. No code runs yet.
 2. **Advancement** -- Each call to `next()` (or each loop iteration)
-   builds a temporary frame from the generator's saved state and runs
+   builds a temporary frame (the VM's record of a function call) from the
+   generator's saved state and runs
    until `yield` or `return`.
 3. **Yield** -- The VM saves the frame's state (instruction pointer,
    variables) back into the `GeneratorObject` and pops the frame. The
@@ -209,7 +216,7 @@ A few things to keep in mind:
 - **yield only in functions** -- You can't use `yield` at the top
   level of a program. It must be inside a `fn`.
 - **No yield in try/catch** -- Suspending and resuming inside
-  exception handlers is tricky, so Pebble doesn't allow it (yet).
+  exception handlers (the machinery behind `try` and `catch`) is tricky, so Pebble doesn't allow it (yet).
 - **Generators are single-use** -- Once exhausted, a generator can't
   be restarted. Call the function again to get a fresh one.
 - **No yield from** -- Pebble doesn't support delegating to another
@@ -245,3 +252,7 @@ for i in range(10) {
 
 This is the beauty of generators -- the Fibonacci sequence is infinite,
 but we only compute as many values as we need!
+
+## What's Next
+
+[Async / Await](async.md) uses the same pause-and-resume trick to run several tasks taking turns.

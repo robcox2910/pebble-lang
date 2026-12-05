@@ -1,3 +1,8 @@
+---
+title: "The optimizer: same answer, fewer steps"
+description: "How Pebble's optimizer tidies bytecode by working out constant sums early and removing code that can never run, without changing what the program does."
+---
+
 # Optimizer
 
 The **optimizer** is an extra step in the Pebble pipeline. After the
@@ -14,7 +19,7 @@ Imagine you wrote a recipe:
 > Step 6: Mix the two piles together.
 
 A smart cook would notice: "Why not just measure 200 g of flour and
-skip straight to mixing?" That is **optimization** — getting the same
+skip straight to mixing?" That is **optimisation** — getting the same
 result with fewer steps.
 
 In a compiler, the "recipe steps" are bytecode instructions. The
@@ -23,7 +28,7 @@ optimizer reads them and replaces patterns that do unnecessary work.
 ## Constant Folding
 
 **Constant folding** replaces arithmetic on values that are already
-known at compile time.
+known at compile time, before the program runs.
 
 When you write:
 
@@ -81,7 +86,7 @@ The optimizer is careful **not** to fold things that might cause
 errors:
 
 - **Division by zero** — `10 / 0` is kept as-is so the VM can report
-  the error at runtime with the correct line number
+  the error at runtime (while the program runs) with the correct line number
 - **Negative shifts** — `1 << -1` is kept for the same reason
 - **Answers Python can't give** — `0 ** -1` and `10.0 ** 400` are
   kept too, so the VM reports them as Pebble errors
@@ -160,8 +165,8 @@ Source → Lexer → Parser → Analyzer → Type Checker → Compiler → Optim
 ```
 
 It receives a `CompiledProgram` and returns a new `CompiledProgram`
-with optimized instructions. Every `CodeObject` (the main program
-**and** each function) is optimized independently.
+with optimised instructions. Every `CodeObject` (the main program
+**and** each function) is optimised independently.
 
 ### Jump Adjustment
 
@@ -175,7 +180,7 @@ happens after dead code elimination removes instructions.
 
 ### Peephole Window
 
-The optimizer uses a technique called **peephole optimization**. It
+The optimizer uses a technique called **peephole optimisation**. It
 slides a small window (2–3 instructions) across the bytecode, looking
 for patterns it can simplify. It is like proofreading a recipe one
 sentence at a time instead of rewriting the whole thing from scratch.
@@ -191,3 +196,7 @@ sentence at a time instead of rewriting the whole thing from scratch.
 - The optimizer loops until no more improvements are possible
 - Safety rules prevent folding operations that would hide runtime
   errors
+
+## What's Next
+
+The [Virtual Machine](vm.md) is the last stop: it follows the bytecode one instruction at a time and runs your program.

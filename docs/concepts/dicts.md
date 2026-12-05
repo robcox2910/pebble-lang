@@ -1,3 +1,8 @@
+---
+title: "Dictionaries: looking things up by name"
+description: "How Pebble dicts store key-value pairs: making them, reading and changing values, checking keys, and looping over them."
+---
+
 # Dictionaries
 
 A **dictionary** (or **dict**) is a collection that stores **key-value pairs**.
@@ -30,7 +35,7 @@ let record = {"scores": [90, 85, 100], "passed": true}
 ```
 
 If you want Pebble to check the types of keys and values, you can use a
-[parameterized type annotation](type-annotations.md#dict-with-key-and-value-types)
+[parameterised type annotation](type-annotations.md#dict-with-key-and-value-types)
 like `Dict[String, Int]`.
 
 ## Reading a Value
@@ -135,7 +140,7 @@ print(data["user"]["name"])   # prints: Alice
 ## How It Works Under the Hood
 
 When the **compiler** sees `{"a": 1, "b": 2}`, it pushes each key and value
-onto the stack in order, then emits a `BUILD_DICT 2` instruction (where 2 is
+onto the stack (the [VM](vm.md)'s pile of values) in order, then emits a `BUILD_DICT 2` instruction (where 2 is
 the number of key-value pairs). The **VM** pops `2 * 2 = 4` values off the
 stack, pairs them up, and creates a dictionary.
 
@@ -165,3 +170,7 @@ Here's how `let d = {"a": 1}` travels through the pipeline:
    `BUILD_DICT 1`, `STORE_NAME "d"`
 5. **VM** — pushes "a" and 1, packs them into a dict `{"a": 1}`, stores it
    as `d`
+
+## What's Next
+
+The [Standard Library](stdlib.md) lists every built-in function, like `len` and `range`, and the modules you can import, like `math`.

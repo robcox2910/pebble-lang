@@ -1,3 +1,8 @@
+---
+title: "Operator overloading: teaching + to your classes"
+description: "How Pebble classes define what +, ==, - and printing mean for them with special methods like __add__ and __str__."
+---
+
 # Operator Overloading
 
 ## Teaching Your Robot New Tricks
@@ -167,7 +172,7 @@ print(p)   # prints: (3, 4)
 
 ## Chaining Operators
 
-Operators work with chaining, just like regular math:
+Operators work with chaining, just like regular maths:
 
 ```pebble
 let a = Vector(1, 0)
@@ -305,7 +310,7 @@ other) { ... }` is already valid syntax because underscores are
 allowed in identifiers.
 
 Operators still compile to the same opcodes (`ADD`, `SUBTRACT`, etc.).
-The magic happens at **runtime in the VM**.
+The magic happens at **runtime in the VM**, while the program runs.
 
 ### VM Dispatch
 
@@ -314,9 +319,9 @@ When the VM executes an operator like `ADD`:
 1. Pop both operands from the stack
 2. Check if the left operand is a class instance
 3. If yes, look for the corresponding dunder method (e.g. `__add__`)
-4. If found, push a new frame and execute the dunder method
+4. If found, push a new frame (a record of the call) and execute the dunder method
 5. The method's `RETURN` pushes the result back onto the stack
-6. If no dunder found, fall through to the default behavior (numbers,
+6. If no dunder found, fall through to the default behaviour (numbers,
    strings, or type error)
 
 ```mermaid
@@ -337,19 +342,17 @@ method immediately and waits for the result. This is because `print`,
 `str()`, and string interpolation all need the string value right away
 to continue working.
 
-## What's Next?
-
-You've now seen how to teach your classes to understand operators.
-Next up is [Iterators & Generators](iterators.md) -- a way to produce
-values one at a time, like dealing cards from a deck.
-
 ## Summary
 
 | Concept | What it does |
 |---------|-------------|
-| `fn __add__(self, other) { }` | Define custom `+` behavior |
-| `fn __neg__(self) { }` | Define custom unary `-` behavior |
-| `fn __eq__(self, other) { }` | Define custom `==` behavior |
+| `fn __add__(self, other) { }` | Define custom `+` behaviour |
+| `fn __neg__(self) { }` | Define custom unary `-` behaviour |
+| `fn __eq__(self, other) { }` | Define custom `==` behaviour |
 | `fn __str__(self) { }` | Define custom string display |
 | Dunder + inheritance | Child classes inherit and can override dunders |
 | Arity validation | Pebble checks dunder param counts at compile time |
+
+## What's Next
+
+[Closures as Classes](closures-as-classes.md) shows that a closure can do a class's job too, and why classes make it easier.

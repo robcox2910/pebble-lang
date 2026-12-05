@@ -1,14 +1,19 @@
+---
+title: "Classes: blueprints that do things"
+description: "How Pebble classes combine fields and methods, how self works, and how the VM calls a method, explained with blueprints."
+---
+
 # Classes
 
 ## The Blueprint That Does Things
 
-In [Structs](structs.md) we built custom boxes with labeled
-compartments -- like a LEGO car with slots for **color**, **speed**,
+In [Structs](structs.md) we built custom boxes with labelled
+compartments -- like a LEGO car with slots for **colour**, **speed**,
 and **name**. But what if you wanted the car to *drive*? Or *honk*?
 A struct can hold data, but it can't **do** anything with it.
 
 A **class** is like a struct that has learned some tricks. It has
-fields (the labeled compartments) **and** methods (things it knows
+fields (the labelled compartments) **and** methods (things it knows
 how to do). Think of a class as a blueprint that includes both the
 *parts list* and the *instruction manual*.
 
@@ -311,9 +316,11 @@ When the compiler sees a class definition, it does two things:
    ordered field list go into the struct registry so the VM knows
    how to construct instances.
 2. **Compiles each method as a function** -- with a special mangled
-   name. The method `bark` in class `Dog` becomes a function called
+   name (a name changed to include the class, so two classes' methods
+   never clash). The method `bark` in class `Dog` becomes a function called
    `"Dog.bark"`. This lets Pebble reuse its entire existing function
-   machinery -- no special "method frame" needed.
+   machinery -- no special "method frame" (the VM's record of a call)
+   needed.
 
 ### Constructing an Instance
 
@@ -372,18 +379,12 @@ User-defined class methods can have any number of parameters, so
 Pebble uses a separate `CALL_INSTANCE_METHOD` opcode with a simpler
 design. This keeps both paths clean and avoids mixing concerns.
 
-## What's Next?
-
-Now that you know how classes work, the next step is
-[Inheritance](inheritance.md) -- where a class can **build on top of**
-another class, inheriting its fields and methods. It's like creating a
-"Dog" that automatically gets everything an "Animal" already has.
-
 ## See Also
 
 - [Closures as Classes](closures-as-classes.md) -- discover how closures
   can build the same "private state + methods" pattern, and why classes
-  are syntactic sugar that makes it cleaner.
+  are syntactic sugar (a tidier way to write the same thing) that makes
+  it cleaner.
 
 ## Summary
 
@@ -395,3 +396,7 @@ another class, inheriting its fields and methods. It's like creating a
 | `self.field` | Read a field inside a method |
 | `self.field = expr` | Write a field inside a method |
 | `CALL_INSTANCE_METHOD "name:n"` | VM instruction: call a class method with n args |
+
+## What's Next
+
+[Inheritance](inheritance.md) lets a class build on top of another class, getting all its fields and methods for free. It's like creating a "Dog" that automatically gets everything an "Animal" already has.

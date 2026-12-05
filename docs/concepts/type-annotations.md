@@ -1,3 +1,8 @@
+---
+title: "Type annotations: labels on your values"
+description: "How Pebble type annotations like let x: Int and fn f(a: String) -> Bool label values, and how they are checked while the program runs."
+---
+
 # Type Annotations
 
 ## The Label System
@@ -11,7 +16,7 @@ you (or a helpful friend) can stop someone from putting a heavy lamp in the
 **Type annotations** in Pebble work the same way. You can put labels on
 your variables, function parameters, return values, and struct fields that
 say what kind of value belongs there. Pebble checks the labels at runtime
-and stops the program if someone puts the wrong thing in the wrong box.
+(while the program runs) and stops the program if someone puts the wrong thing in the wrong box.
 
 ## Why Type Annotations?
 
@@ -131,12 +136,12 @@ struct Config {
 }
 ```
 
-## Parameterized Types (Generics)
+## Parameterised Types (Generics)
 
 Saying `let items: List = [1, 2, 3]` checks that `items` is a list --
 but what if someone sneaks a string in? Plain `List` can't tell you.
 
-**Parameterized types** let you be more specific. Think of it like
+**Parameterised types** let you be more specific. Think of it like
 labelling a box "BOOKS" instead of just "STUFF" -- you know exactly
 what should go inside.
 
@@ -175,7 +180,7 @@ let bad: Dict[String, Int] = {"age": "twelve"}
 
 ### Nesting
 
-You can put parameterized types inside other parameterized types --
+You can put parameterised types inside other parameterised types --
 like putting a labelled box inside another labelled box:
 
 ```pebble
@@ -210,7 +215,7 @@ let lookup: Dict = {"a": 1, "b": "two"} # OK -- only checks it's a dict
 
 ### Generics in Functions
 
-Use parameterized types for function parameters and return types:
+Use parameterised types for function parameters and return types:
 
 ```pebble
 fn sum_all(numbers: List[Int]) -> Int {
@@ -226,7 +231,7 @@ fn first_two(items: List[Int]) -> List[Int] {
 
 ### Generics in Structs
 
-Struct fields can use parameterized types too:
+Struct fields can use parameterised types too:
 
 ```pebble
 struct Gradebook {
@@ -378,14 +383,14 @@ graph LR
    optional `type_annotation`. Return types are parsed after `->`.
 3. **Analyzer** -- Each type annotation is validated: the base type must be
    a built-in (`Int`, `Float`, etc.) or a defined struct name. For
-   parameterized types, it also checks that the right number of type
+   parameterised types, it also checks that the right number of type
    parameters are given (1 for `List`, 2 for `Dict`) and that each
    parameter is itself a valid type.
 4. **Compiler** -- For annotated variables and returns, the compiler emits
    a `CHECK_TYPE` instruction. Function metadata (`param_types`,
    `return_type`) and struct field types are stored alongside the bytecode.
 5. **VM** -- At runtime, `CHECK_TYPE` peeks at the value on the stack and
-   validates its type. For parameterized types like `List[Int]`, the VM
+   validates its type. For parameterised types like `List[Int]`, the VM
    checks the container *and* every element inside it (deep checking).
    Parameter and field checks happen at call time and construction time.
 
@@ -403,3 +408,7 @@ graph LR
 | Nested generics | `List[List[T]]` | `let m: List[List[Int]] = ...` |
 | All annotations optional | Omit `: Type` or `-> Type` | `let x = 5` |
 | Struct as type | Use the struct's name | `let p: Point = ...` |
+
+## What's Next
+
+The [Type Checker](type-checker.md) reads those labels before the program runs and catches the obvious mistakes early.

@@ -1,3 +1,8 @@
+---
+title: "Tuple unpacking: several values at once"
+description: "How Pebble unpacks a list into several variables with let a, b = ..., returns more than one value from a function, and swaps variables."
+---
+
 # Tuple Unpacking
 
 ## The Gift Box with Multiple Items
@@ -81,7 +86,7 @@ print(y)   # prints: 1
 
 ## Error Cases
 
-Pebble checks at runtime that the list has exactly the right number of
+Pebble checks at runtime (while the program runs) that the list has exactly the right number of
 elements:
 
 ```pebble
@@ -151,7 +156,8 @@ When the compiler sees `let x, y = [1, 2]`, it emits:
 3. `STORE_NAME "x"` -- pop the top value and store it as `x`.
 4. `STORE_NAME "y"` -- pop the next value and store it as `y`.
 
-The `UNPACK_SEQUENCE` instruction is the only new opcode. It validates
+The `UNPACK_SEQUENCE` instruction is the only new opcode (bytecode
+instruction name; see [Compiler](compiler.md)). It validates
 the list length and pushes elements in the right order so that the
 first name gets the first element.
 
@@ -164,3 +170,7 @@ first name gets the first element.
 | `const x, y = expr`  | Unpack into new constants                     |
 | `x, y = expr`        | Unpack into existing variables                |
 | `UNPACK_SEQUENCE N`  | VM instruction: validate list length, push N  |
+
+## What's Next
+
+[Structs](structs.md) let you design your own kind of value with named fields.

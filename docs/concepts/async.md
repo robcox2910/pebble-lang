@@ -1,3 +1,8 @@
+---
+title: "Async and await: taking turns"
+description: "How Pebble's async functions, await, spawn and sleep let tasks take turns on one event loop, and how errors travel back through await."
+---
+
 # Async / Await
 
 ## The Restaurant Kitchen
@@ -287,7 +292,7 @@ executing the body, it creates a `CoroutineObject` -- a snapshot of the
 function ready to run later.
 
 The `AWAIT` bytecode instruction saves the current coroutine's state
-(instruction pointer, variables, closure cells) and hands control back
+(instruction pointer, variables, [closure cells](closures.md)) and hands control back
 to the event loop, just like `YIELD` does for generators. It also packs
 up the coroutine's open `try` blocks and any values it was halfway
 through using (like the `1` in `1 + await f()`). Another task that runs
@@ -299,10 +304,16 @@ was waiting for it and throws the error at its `await`.
 
 The event loop lives inside the VM. It maintains two queues:
 
-- **Ready queue** -- tasks that can run right now (round-robin order).
-- **Sleeping heap** -- tasks waiting for their tick count to arrive
+- **Ready queue** -- tasks that can run right now, taking turns in order
+  (round-robin).
+- **Sleeping heap** -- a pile kept sorted so the task that wakes first is
+  always on top. It holds the tasks waiting for their tick count to arrive
   (sorted by wake time).
 
 Each iteration, the loop picks one ready task, runs it until it hits an
 `await` or finishes, then routes it to the appropriate queue. When all
 tasks are done, the loop returns the main task's result.
+
+## What's Next
+
+[Enums](enums.md) give a fixed list of named choices, like the flavours on an ice-cream menu.

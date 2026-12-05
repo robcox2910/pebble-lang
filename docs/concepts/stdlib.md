@@ -1,6 +1,16 @@
+---
+title: "The Pebble standard library"
+description: "Every built-in function in Pebble (print, len, range, map and more) and the importable math, io and other modules, with examples."
+---
+
 # Standard Library
 
-Pebble's standard library has two layers:
+A new box of Lego comes with some pieces already in it, and you can buy
+extra sets when you need something special. Pebble is the same: some
+tools are always there, and others you add when you need them.
+
+Pebble's standard library (the tools that come with the language) has
+two layers:
 
 1. **Built-in functions** — always available, no import needed (`print`,
    `len`, `type`, etc.)
@@ -415,7 +425,8 @@ looks for a user-defined function instead.
 Think of it like a restaurant kitchen. The built-in functions are the dishes
 already on the menu — the chef knows how to make them without a recipe card.
 Your own functions are custom orders that need their own recipe (a
-`CodeObject`).
+`CodeObject`, the compiled list of instructions for one function; see
+[Compiler](compiler.md#codeobject)).
 
 ---
 
@@ -612,3 +623,7 @@ the VM's global variables at startup — no function call needed.
 | Built-in functions | `print`, `len`, `type`, `range` | No |
 | `math` module | `sqrt`, `pi`, `abs`, `floor` | `import "math"` |
 | `io` module | `input` | `import "io"` |
+
+## What's Next
+
+[Closures](closures.md) are functions that remember the variables from the place where they were made.
