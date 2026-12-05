@@ -666,3 +666,13 @@ to try, with the Pebble pages that show how it does them:
 
 Or install Pebble and compare it with yours:
 `pip install fromscratch-pebble`.
+
+<!-- series:next-tutorial:start -->
+## What's Next
+
+Want to go deeper? The [Pebble docs](index.md) explain every idea from this tutorial in more detail and show what the full project can do.
+
+Next tutorial: [PyDB](https://robcox2910.github.io/pydb/tutorial/): you'll build a table of trading cards you can add to, search with WHERE, and speed up with an index.
+
+Or pick any other tutorial from the [Build It Yourself](https://robcox2910.github.io/tutorials/) page. Each one stands on its own, so you can start wherever you like.
+<!-- series:next-tutorial:end -->
