@@ -126,6 +126,31 @@ to you:
 print(z)    # Error: Undeclared variable 'z'
 ```
 
+A function is a room too, so it can look out into the global scope (the
+lobby). When a name inside a function turns out to live at the top level,
+the analyzer notes it down as a **global** that the function uses. The
+compiler reads that note and uses `LOAD_GLOBAL` and `STORE_GLOBAL` for it
+(see [Compiler](compiler.md#top-level-global-variables)).
+
+There's one tricky case. If a function reads a global and *then* makes its
+own `let` with the same name, the two must stay apart:
+
+```pebble
+let x = 1
+
+fn f() {
+    let before = x   # the global x
+    let x = 50       # a new local x
+    return before + x
+}
+
+print(f())   # 51
+print(x)     # 1
+```
+
+Just like a block variable, the local `x` gets a storage name of its own
+(such as `x$1`), so the first line keeps reading the global.
+
 ### Reassignment
 
 Reassignment (`x = 10`) only works if `x` was already declared somewhere
@@ -225,8 +250,9 @@ fn check(x) {
 Here's a bigger example showing how scopes nest:
 
 ```pebble
+let total = 0                # Global scope
+
 fn process(n) {              # New scope: n is a parameter
-    let total = 0            # Lives in the function's room
     for i in range(n) {      # New scope: i is the loop variable
         if i > 0 {           # New scope
             let temp = i     # Only visible inside this if-block
@@ -235,11 +261,12 @@ fn process(n) {              # New scope: n is a parameter
     }
     # i is gone here (left the for-room)
     # temp is gone here (left the if-room)
-    # n and total are still visible (we're still in the function)
-    return total
+    # n is still visible (we're still in the function)
+    # total is visible too -- the function looks outward to the global scope
 }
 
-print(process(4))            # Prints 6
+process(4)
+print(total)                 # Prints 6
 ```
 
 ## Error Examples

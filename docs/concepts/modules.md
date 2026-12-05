@@ -74,6 +74,49 @@ print("I am noisy!")       # this does NOT execute during import
 fn quiet() { return 0 }   # this IS available to importers
 ```
 
+Because a module's `let` lines never run, its top-level variables never
+get a value. So a module function can't use one: Pebble stops at the
+`import` and tells you why, instead of letting the function fail later.
+
+```pebble
+# prices.pbl
+let rate = 2
+
+fn cost(n) {
+    return n * rate
+}
+```
+
+```pebble
+import "prices.pbl"
+print(cost(3))
+# Error: Function 'cost' in module 'prices.pbl' uses the top-level variable
+# 'rate', but a module's top-level code doesn't run when it is imported
+```
+
+Pass the value in as a parameter instead (`fn cost(n, rate)`), or put the
+function in your main program, where top-level variables work as usual
+(see [Functions](functions.md#using-variables-from-outside-globals)).
+
+A module function *can* use anything else from its own file -- other
+functions, structs, classes, enums -- and any stdlib names the module
+imported itself. It always gets its own module's names, never a variable
+of the same name in the file that imported it:
+
+```pebble
+# shapes.pbl
+from "math" import pi
+
+fn circle_area(r) {
+    return pi * r * r
+}
+```
+
+```pebble
+import "shapes.pbl"
+print(circle_area(1))   # 3.141592653589793
+```
+
 ## File Paths
 
 Import paths are **strings** that point to `.pbl` files. They are
@@ -277,6 +320,7 @@ difference.
 | `import "math"` / `import "io"` | Import a built-in stdlib module |
 | `fn` / `struct` in a module | Automatically available to importers |
 | `print(...)` in a module | Does NOT execute during import |
+| A module function using the module's own `let` variable | Import error (that `let` never runs) |
 | Relative paths | Resolved from the importing file's directory |
 | Built-in module names | Checked before file lookup (`"math"`, `"io"`) |
 | Circular imports | Detected and reported as an error |

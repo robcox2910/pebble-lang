@@ -41,6 +41,7 @@ def _compile_result(source: str) -> CompiledProgram:
     return Compiler(
         cell_vars=analyzer.cell_vars,
         free_vars=analyzer.free_vars,
+        global_vars=analyzer.global_vars,
     ).compile(analyzed)
 
 

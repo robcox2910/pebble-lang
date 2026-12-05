@@ -97,6 +97,36 @@ Because each frame has its *own* notebook, a variable called `x` inside
 one function doesn't interfere with a variable called `x` in another
 function. They're on separate pages.
 
+### Global Variables: The Hallway Noticeboard
+
+The main program's frame is special. Its notebook holds the **global**
+variables -- the ones made with `let` at the top of the program. Think of
+it as a noticeboard in the hallway that every room can see.
+
+When a function needs a global, the compiler gives it `LOAD_GLOBAL` or
+`STORE_GLOBAL` instead of `LOAD_NAME` or `STORE_NAME`. The VM then skips the
+function's own notebook and reads (or writes) the main frame's notebook
+directly. That means a function always sees the global's value *right
+now*, when it runs -- not the value it had when the function was written:
+
+```pebble
+let x = 1
+
+fn show() {
+    print(x)
+}
+
+show()   # 1
+x = 2
+show()   # 2
+```
+
+Functions that come from an [imported module](modules.md) use their own
+module's noticeboard, never the one in the file that imported them. A
+module's top-level code doesn't run when it is imported, so that
+noticeboard only holds the stdlib constants (like `pi`) the module
+imported; its functions, structs and classes are found by name as usual.
+
 > **See also:** Frames are also the building blocks of
 > [Stack Traces](stack-traces.md) -- when an error happens, the VM
 > walks its frames to build the "breadcrumb trail" of function calls.

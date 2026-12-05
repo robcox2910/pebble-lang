@@ -61,6 +61,19 @@ pebble> print(double(21))
 42
 ```
 
+A function can use the variables you made on earlier lines, and it sees
+their newest values when you call it:
+
+```
+pebble> let step = 10
+pebble> fn jump(n) { return n + step }
+pebble> print(jump(1))
+11
+pebble> step = 100
+pebble> print(jump(1))
+101
+```
+
 ## Multi-Line Input
 
 When your code has a `{` that hasn't been closed yet, the REPL knows you're

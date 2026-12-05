@@ -135,6 +135,31 @@ The compiler uses this information to decide whether to emit `STORE_NAME` /
 `LOAD_NAME` (regular variables) or `STORE_CELL` / `LOAD_CELL` (captured
 variables).
 
+Variables from the very top of the program (globals) are different: they
+don't need a Cell, because they never disappear while the program runs.
+A function or closure reads them with `LOAD_GLOBAL` and changes them with
+`STORE_GLOBAL` (see [Functions](functions.md#using-variables-from-outside-globals)),
+so a closure always sees a global's latest value:
+
+```pebble
+let bonus = 100
+
+fn make_adder(n) {
+    fn add(x) {
+        return x + n + bonus
+    }
+    return add
+}
+
+let add5 = make_adder(5)
+print(add5(1))   # 106
+bonus = 0
+print(add5(1))   # 6
+```
+
+Here `n` is captured in a Cell, but `bonus` is read from the top level
+each time `add5` runs.
+
 ## Closures as Values
 
 Closures are first-class values in Pebble — you can store them in variables,

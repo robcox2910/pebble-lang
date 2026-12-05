@@ -223,6 +223,7 @@ class TestCompileTryCatch:
         compiled = Compiler(
             cell_vars=analyzer.cell_vars,
             free_vars=analyzer.free_vars,
+            global_vars=analyzer.global_vars,
         ).compile(program)
         fn_opcodes = [instr.opcode for instr in compiled.functions["f"].instructions]
         pop_try_indices = [i for i, op in enumerate(fn_opcodes) if op is OpCode.POP_TRY]

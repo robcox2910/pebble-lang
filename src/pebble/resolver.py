@@ -9,6 +9,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import Path
 
+from pebble._renames import source_name
 from pebble.analyzer import SemanticAnalyzer
 from pebble.ast_nodes import (
     ClassDef,
@@ -39,6 +40,10 @@ class ResolvedModule:
         structs: ALL struct field lists (including transitive imports).
         exported_functions: Only THIS module's top-level fn names → arities.
         exported_structs: Only THIS module's top-level struct names → field counts.
+        stdlib_handlers: Stdlib functions the module (or its imports) imported,
+            so its functions can call them.
+        stdlib_constants: Stdlib constants the module (or its imports)
+            imported, so its functions can read them.
 
     """
 
@@ -54,6 +59,8 @@ class ResolvedModule:
     exported_structs: dict[str, int]
     exported_classes: dict[str, int]
     exported_enums: dict[str, list[str]]
+    stdlib_handlers: dict[str, tuple[int | tuple[int, ...], StdlibHandler]]
+    stdlib_constants: dict[str, Value]
 
 
 class ModuleResolver:
@@ -236,6 +243,8 @@ class ModuleResolver:
         self._merged_class_parents.update(resolved.class_parents)
         self._merged_class_fields.update(resolved.class_fields)
         self._merged_enums.update(resolved.enums)
+        self._merged_stdlib_handlers.update(resolved.stdlib_handlers)
+        self._merged_stdlib_constants.update(resolved.stdlib_constants)
 
     def _register_stdlib(
         self,
@@ -315,12 +324,19 @@ class ModuleResolver:
 
             # Analyze and compile
             analyzed = sub_analyzer.analyze(program)
+            _check_module_globals(sub_analyzer, import_path, location)
             compiled = Compiler(
                 cell_vars=sub_analyzer.cell_vars,
                 free_vars=sub_analyzer.free_vars,
+                global_vars=sub_analyzer.global_vars,
+                variable_arity_functions=sub_resolver.variable_arity_functions,
                 enums=sub_analyzer.enums,
                 class_parents=sub_analyzer.class_parents,
             ).compile(analyzed)
+
+            # Tag this module's own code, so its functions see its own globals
+            for code in (compiled.main, *compiled.functions.values()):
+                code.module = str(path)
 
             # Build merged function/struct dicts (transitive + own)
             all_functions = {**sub_resolver.merged_functions, **compiled.functions}
@@ -363,6 +379,8 @@ class ModuleResolver:
                 exported_structs=exported_structs,
                 exported_classes=exported_classes,
                 exported_enums=exported_enums,
+                stdlib_handlers=sub_resolver.merged_stdlib_handlers,
+                stdlib_constants=sub_resolver.merged_stdlib_constants,
             )
             self._cache[path] = result
             return result
@@ -371,6 +389,29 @@ class ModuleResolver:
 
 
 # -- Extraction helpers -------------------------------------------------------
+
+
+def _check_module_globals(
+    analyzer: SemanticAnalyzer, import_path: str, location: SourceLocation
+) -> None:
+    """Refuse a module whose functions need its top-level variables.
+
+    A module's top-level code never runs when it is imported, so its
+    ``let`` and ``const`` variables never get a value. A function that
+    uses one would fail as soon as it was called; say so at the import
+    instead. (Its functions, structs, classes, enums and imported stdlib
+    constants are all fine.)
+    """
+    for function, names in sorted(analyzer.global_vars.items()):
+        needed = sorted(names & analyzer.top_level_variables)
+        if needed:
+            name = source_name(needed[0])
+            msg = (
+                f"Function '{function}' in module '{import_path}' uses the top-level "
+                f"variable '{name}', but a module's top-level code doesn't run when it "
+                "is imported"
+            )
+            raise PebbleImportError(msg, line=location.line, column=location.column)
 
 
 def _extract_function_defs(stmts: list[Statement]) -> dict[str, int]:

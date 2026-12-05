@@ -28,6 +28,9 @@ class OpCode(StrEnum):
     LOAD_CONST = "LOAD_CONST"
     STORE_NAME = "STORE_NAME"
     LOAD_NAME = "LOAD_NAME"
+    # Inside a function: read or reassign a top-level (global) variable.
+    LOAD_GLOBAL = "LOAD_GLOBAL"
+    STORE_GLOBAL = "STORE_GLOBAL"
 
     # -- Arithmetic -----------------------------------------------------------
     ADD = "ADD"
@@ -155,6 +158,9 @@ class CodeObject:
         instructions: Mutable list built up during compilation.
         constants: Deduplicated pool of literal values.
         parameters: Ordered list of parameter names for function code objects.
+        module: Which file this code came from: ``""`` for the program being
+            run, or the path of an imported module. ``LOAD_GLOBAL`` and
+            ``STORE_GLOBAL`` use it to find the right top-level variables.
 
     """
 
@@ -168,6 +174,7 @@ class CodeObject:
     return_type: TypeAnnotation | None = None
     is_generator: bool = False
     is_async: bool = False
+    module: str = ""
 
     _constant_index: dict[tuple[type, int | float | str | bool | None, float], int] = field(
         default_factory=lambda: {},

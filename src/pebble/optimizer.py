@@ -202,6 +202,7 @@ def _optimize_code_object(code: CodeObject) -> CodeObject:
         return_type=code.return_type,
         is_generator=code.is_generator,
         is_async=code.is_async,
+        module=code.module,
     )
     # Rebuild constant pool through add_constant (which deduplicates),
     # then remap LOAD_CONST operands from old indices to new indices.

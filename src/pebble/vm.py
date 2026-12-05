@@ -204,6 +204,8 @@ class VirtualMachine:
         self._min_depth: int = 0
         self._stdlib_handlers: dict[str, tuple[int | tuple[int, ...], StdlibHandler]] = {}
         self._globals: dict[str, Value] = {}
+        self._main_variables: dict[str, Value] = {}
+        self._module_globals: dict[str, dict[str, Value]] = {}
         self._event_loop_ready: deque[CoroutineObject] = deque()
         self._event_loop_sleeping: list[tuple[int, int, CoroutineObject]] = []
         self._event_loop_tick: int = 0
@@ -231,7 +233,9 @@ class VirtualMachine:
         self._enums = dict(program.enums)
         self._stdlib_handlers = dict(stdlib_handlers) if stdlib_handlers else {}
         self._globals = dict(stdlib_constants) if stdlib_constants else {}
-        self._frames = [Frame(code=program.main, variables=dict(self._globals))]
+        self._main_variables = dict(self._globals)
+        self._module_globals = {}
+        self._frames = [Frame(code=program.main, variables=self._main_variables)]
         self._exception_handlers = []
         try:
             self._execute()
@@ -266,8 +270,9 @@ class VirtualMachine:
         self._enums = dict(program.enums)
         self._stdlib_handlers = dict(stdlib_handlers) if stdlib_handlers else {}
         self._globals = dict(stdlib_constants) if stdlib_constants else {}
-        initial_vars = {**self._globals, **variables}
-        self._frames = [Frame(code=program.main, variables=initial_vars)]
+        self._main_variables = {**self._globals, **variables}
+        self._module_globals = {}
+        self._frames = [Frame(code=program.main, variables=self._main_variables)]
         self._exception_handlers = []
         try:
             self._execute()
@@ -382,6 +387,8 @@ class VirtualMachine:
                 OpCode.LOAD_CONST
                 | OpCode.STORE_NAME
                 | OpCode.LOAD_NAME
+                | OpCode.LOAD_GLOBAL
+                | OpCode.STORE_GLOBAL
                 | OpCode.LOAD_CELL
                 | OpCode.STORE_CELL
             ):
@@ -483,7 +490,7 @@ class VirtualMachine:
     # -- Dispatch groups ------------------------------------------------------
 
     def _exec_variables(self, instruction: Instruction, frame: Frame) -> None:
-        """Handle LOAD_CONST, STORE_NAME, LOAD_NAME, LOAD_CELL, STORE_CELL."""
+        """Handle LOAD_CONST, the NAME, GLOBAL and CELL loads and stores."""
         match instruction.opcode:
             case OpCode.LOAD_CONST:
                 operand = _int_operand(instruction)
@@ -501,6 +508,8 @@ class VirtualMachine:
                     self._stack.append(Closure(code=fn_code, cells=[]))
                 else:
                     self._runtime_error(f"Undefined variable '{operand}'")
+            case OpCode.LOAD_GLOBAL | OpCode.STORE_GLOBAL:
+                self._exec_global(instruction, frame)
             case OpCode.STORE_CELL:
                 operand = _str_operand(instruction)
                 value = self._stack.pop()
@@ -513,6 +522,35 @@ class VirtualMachine:
                 self._stack.append(frame.cells[operand].value)
             case _:  # pragma: no cover
                 pass
+
+    def _exec_global(self, instruction: Instruction, frame: Frame) -> None:
+        """Handle LOAD_GLOBAL and STORE_GLOBAL: a function using a top-level variable."""
+        operand = _str_operand(instruction)
+        top_level = self._globals_for(frame.code)
+        if instruction.opcode is OpCode.STORE_GLOBAL:
+            top_level[operand] = self._stack.pop()
+        elif operand in top_level:
+            self._stack.append(top_level[operand])
+        elif operand in self._functions:
+            # A top-level function used as a value
+            self._stack.append(Closure(code=self._functions[operand], cells=[]))
+        else:
+            self._runtime_error(f"Undefined variable '{operand}'")
+
+    def _globals_for(self, code: CodeObject) -> dict[str, Value]:
+        """Return the top-level variables that functions in *code*'s file can see.
+
+        Functions from the program being run share its top-level
+        variables (the main frame's). A function from an imported module
+        gets that module's own table instead, which holds the imported
+        stdlib constants: a module's top-level code never runs, so it has
+        no variables of its own, and it must never see the importer's.
+        """
+        if not code.module:
+            return self._main_variables
+        if code.module not in self._module_globals:
+            self._module_globals[code.module] = dict(self._globals)
+        return self._module_globals[code.module]
 
     # -- Dunder dispatch helpers ------------------------------------------------
 
@@ -985,6 +1023,12 @@ class VirtualMachine:
         frame = self._frames[-1]
         if name in frame.variables:
             value = frame.variables[name]
+            if isinstance(value, Closure):
+                self._call_closure(value)
+                return
+        elif name not in self._functions:
+            # A top-level variable holding a function, called from inside one
+            value = self._globals_for(frame.code).get(name)
             if isinstance(value, Closure):
                 self._call_closure(value)
                 return

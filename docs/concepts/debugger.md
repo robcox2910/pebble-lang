@@ -38,7 +38,7 @@ That's where you type debugger commands.
 | `continue`  | `c`   | Run until the next breakpoint       |
 | `break 5`   | `b 5` | Set a breakpoint at line 5          |
 | `clear 5`   |       | Remove the breakpoint at line 5     |
-| `print x`   | `p x` | Show the value of variable `x`      |
+| `print x`   | `p x` | Show the value of variable `x` (a local, or else a global) |
 | `locals`    |       | Show all local variables            |
 | `stack`     |       | Show the operand stack (the VM's pile of values) |
 | `backtrace` | `bt`  | Show the call stack with line numbers|
