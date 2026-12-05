@@ -51,6 +51,7 @@ markdown_extensions:
 
 nav:
   - Home: index.md
+  - "Tutorial: Build Your Own": tutorial.md
   - Concepts:
       - Tokens: concepts/tokens.md
       - Lexer: concepts/lexer.md
