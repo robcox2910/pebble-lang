@@ -74,6 +74,22 @@ pebble> print(jump(1))
 101
 ```
 
+## Modules Stay Set Up
+
+If you [import](modules.md) a `.pbl` file, its top-level code runs once,
+on the line where you import it. The module then keeps its variables for
+the rest of the session, so with the `counter.pbl` from the Modules page
+in the current folder:
+
+```
+pebble> import "counter.pbl"
+Setting up the counter
+pebble> print(tick())
+1
+pebble> print(tick())
+2
+```
+
 ## Multi-Line Input
 
 When your code has a `{` that hasn't been closed yet, the REPL knows you're

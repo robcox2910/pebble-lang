@@ -19,12 +19,15 @@ class TraceEntry:
         function_name: The function (or ``<main>``) where execution was.
         line: 1-based source line of the call site.
         column: 1-based source column of the call site.
+        module: The imported file this frame's code came from, or ``""``
+            for the program being run.
 
     """
 
     function_name: str
     line: int
     column: int
+    module: str = ""
 
 
 class PebbleError(Exception):
@@ -58,7 +61,14 @@ class SemanticError(PebbleError):
 
 
 class PebbleRuntimeError(PebbleError):
-    """Raise when the virtual machine encounters an execution error."""
+    """Raise when the virtual machine encounters an execution error.
+
+    Attributes:
+        traceback: The calls that led here, outermost first.
+        module: The imported file the error happened in (its line and
+            column are in that file), or ``""`` for the program being run.
+
+    """
 
     def __init__(
         self,
@@ -67,9 +77,11 @@ class PebbleRuntimeError(PebbleError):
         line: int,
         column: int,
         traceback: list[TraceEntry] | None = None,
+        module: str = "",
     ) -> None:
         """Create a runtime error with optional traceback."""
         self.traceback: list[TraceEntry] = traceback if traceback is not None else []
+        self.module = module
         super().__init__(message, line=line, column=column)
 
 
@@ -122,9 +134,18 @@ def format_traceback(error: PebbleRuntimeError) -> str:
         Error: <message> at line <L>, column <C>
 
     If line is 0, return just ``Error: <message>``.
+
+    Code from an imported file names the file, so you know which file
+    the line number belongs to::
+
+        Traceback (most recent call last):
+          line 1, in <main>
+          lib.pbl, line 4, in <module>
+        Error: Division by zero at line 2, column 12 in lib.pbl
     """
+    where = f" in {error.module}" if error.module else ""
     error_line = (
-        f"Error: {error.message} at line {error.line}, column {error.column}"
+        f"Error: {error.message} at line {error.line}, column {error.column}{where}"
         if error.line > 0
         else f"Error: {error.message}"
     )
@@ -132,10 +153,16 @@ def format_traceback(error: PebbleRuntimeError) -> str:
         return error_line
     lines = [
         "Traceback (most recent call last):",
-        *[f"  line {entry.line}, in {entry.function_name}" for entry in error.traceback],
+        *[_format_trace_entry(entry) for entry in error.traceback],
         error_line,
     ]
     return "\n".join(lines)
+
+
+def _format_trace_entry(entry: TraceEntry) -> str:
+    """Return one traceback line, naming the file if the code was imported."""
+    file = f"{entry.module}, " if entry.module else ""
+    return f"  {file}line {entry.line}, in {entry.function_name}"
 
 
 # ---------------------------------------------------------------------------

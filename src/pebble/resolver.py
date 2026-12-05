@@ -3,16 +3,22 @@
 Resolve ``import`` and ``from ... import`` statements by compiling
 imported modules through the full pipeline, caching results, and
 detecting circular imports.
+
+Each imported file's top-level code is compiled too, and each import
+statement gets a :class:`~pebble.bytecode.ModuleImport` saying which file
+to set up and which of its variables to copy, so the VM can run the
+file's code the first time it is imported.
 """
 
 from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import Path
 
-from pebble._renames import source_name
 from pebble.analyzer import SemanticAnalyzer
 from pebble.ast_nodes import (
+    Assignment,
     ClassDef,
+    ConstAssignment,
     EnumDef,
     FromImportStatement,
     FunctionDef,
@@ -20,9 +26,11 @@ from pebble.ast_nodes import (
     Program,
     Statement,
     StructDef,
+    UnpackAssignment,
+    UnpackConstAssignment,
 )
 from pebble.builtins import Value
-from pebble.bytecode import CodeObject
+from pebble.bytecode import CodeObject, ModuleImport
 from pebble.compiler import Compiler
 from pebble.errors import PebbleImportError
 from pebble.lexer import Lexer
@@ -40,6 +48,11 @@ class ResolvedModule:
         structs: ALL struct field lists (including transitive imports).
         exported_functions: Only THIS module's top-level fn names → arities.
         exported_structs: Only THIS module's top-level struct names → field counts.
+        exported_variables: Only THIS module's top-level ``let`` and
+            ``const`` names, each mapped to True if it is a ``const``.
+        module: This module's path, the ``module`` of all its code.
+        modules: The top-level code of this module and every module it
+            imports (directly or not), by path.
         stdlib_handlers: Stdlib functions the module (or its imports) imported,
             so its functions can call them.
         stdlib_constants: Stdlib constants the module (or its imports)
@@ -59,6 +72,9 @@ class ResolvedModule:
     exported_structs: dict[str, int]
     exported_classes: dict[str, int]
     exported_enums: dict[str, list[str]]
+    exported_variables: dict[str, bool]
+    module: str
+    modules: dict[str, CodeObject]
     stdlib_handlers: dict[str, tuple[int | tuple[int, ...], StdlibHandler]]
     stdlib_constants: dict[str, Value]
 
@@ -81,13 +97,19 @@ class ModuleResolver:
         base_dir: Path,
         modules: Mapping[str, StdlibModule] | None = None,
         cache: dict[Path, ResolvedModule] | None = None,
-        resolving: set[Path] | None = None,
+        resolving: list[Path] | None = None,
     ) -> None:
-        """Create a resolver rooted at *base_dir*."""
+        """Create a resolver rooted at *base_dir*.
+
+        *cache* and *resolving* are shared with the resolvers made for
+        nested imports: *cache* holds every module already compiled, and
+        *resolving* is the chain of modules being compiled right now
+        (outermost first), used to spot and describe a circular import.
+        """
         self._base_dir = base_dir
         self._modules: Mapping[str, StdlibModule] = STDLIB_MODULES if modules is None else modules
         self._cache: dict[Path, ResolvedModule] = cache if cache is not None else {}
-        self._resolving: set[Path] = resolving if resolving is not None else set()
+        self._resolving: list[Path] = resolving if resolving is not None else []
         self._merged_functions: dict[str, CodeObject] = {}
         self._merged_structs: dict[str, list[str]] = {}
         self._merged_struct_field_types: dict[str, dict[str, str]] = {}
@@ -98,6 +120,8 @@ class ModuleResolver:
         self._merged_enums: dict[str, list[str]] = {}
         self._merged_stdlib_handlers: dict[str, tuple[int | tuple[int, ...], StdlibHandler]] = {}
         self._merged_stdlib_constants: dict[str, Value] = {}
+        self._merged_modules: dict[str, CodeObject] = {}
+        self._import_plans: dict[SourceLocation, ModuleImport] = {}
 
     # -- Public API -----------------------------------------------------------
 
@@ -154,6 +178,20 @@ class ModuleResolver:
         return dict(self._merged_stdlib_constants)
 
     @property
+    def merged_modules(self) -> dict[str, CodeObject]:
+        """Return the top-level code of every imported ``.pbl`` file, by path."""
+        return dict(self._merged_modules)
+
+    @property
+    def import_plans(self) -> dict[SourceLocation, ModuleImport]:
+        """Return what each ``.pbl`` import statement does, by the statement's location.
+
+        The compiler uses this to emit ``IMPORT_MODULE`` (and a
+        ``LOAD_MODULE_VARIABLE`` for each imported variable) at the import.
+        """
+        return dict(self._import_plans)
+
+    @property
     def variable_arity_functions(self) -> dict[str, int]:
         """Return variable-arity stdlib functions as ``{name: max_arity}``."""
         result: dict[str, int] = {}
@@ -196,6 +234,11 @@ class ModuleResolver:
                 )
         for name, variants in resolved.exported_enums.items():
             analyzer.register_imported_enum(name, variants, stmt.location)
+        for name, constant in resolved.exported_variables.items():
+            analyzer.register_imported_variable(name, stmt.location, constant=constant)
+        self._import_plans[stmt.location] = ModuleImport(
+            resolved.module, tuple(resolved.exported_variables)
+        )
         # Merge all definitions (including transitive) for CompiledProgram
         self._merge_resolved(resolved)
 
@@ -206,8 +249,13 @@ class ModuleResolver:
             self._register_stdlib_selective(stdlib, stmt, analyzer)
             return
         resolved = self._compile_module(stmt.path, stmt.location)
+        variables: list[str] = []
         for name in stmt.names:
-            if name in resolved.exported_functions:
+            if name in resolved.exported_variables:
+                constant = resolved.exported_variables[name]
+                analyzer.register_imported_variable(name, stmt.location, constant=constant)
+                variables.append(name)
+            elif name in resolved.exported_functions:
                 arity = resolved.exported_functions[name]
                 analyzer.register_imported_function(name, arity, stmt.location)
             elif name in resolved.exported_structs:
@@ -230,6 +278,7 @@ class ModuleResolver:
             else:
                 msg = f"Module '{stmt.path}' does not export '{name}'"
                 raise PebbleImportError(msg, line=stmt.location.line, column=stmt.location.column)
+        self._import_plans[stmt.location] = ModuleImport(resolved.module, tuple(variables))
         # Merge all definitions for CompiledProgram
         self._merge_resolved(resolved)
 
@@ -245,6 +294,7 @@ class ModuleResolver:
         self._merged_enums.update(resolved.enums)
         self._merged_stdlib_handlers.update(resolved.stdlib_handlers)
         self._merged_stdlib_constants.update(resolved.stdlib_constants)
+        self._merged_modules.update(resolved.modules)
 
     def _register_stdlib(
         self,
@@ -297,10 +347,11 @@ class ModuleResolver:
 
         # Circular import detection
         if path in self._resolving:
-            msg = f"Circular import detected: '{import_path}'"
+            loop = [*self._resolving[self._resolving.index(path) :], path]
+            msg = "Circular import: " + " -> ".join(step.name for step in loop)
             raise PebbleImportError(msg, line=location.line, column=location.column)
 
-        self._resolving.add(path)
+        self._resolving.append(path)
         try:
             source = path.read_text()
             tokens = Lexer(source).tokenize()
@@ -311,6 +362,7 @@ class ModuleResolver:
             exported_structs = _extract_struct_defs(program.statements)
             exported_classes = _extract_class_defs(program.statements)
             exported_enums = _extract_enum_defs(program.statements)
+            exported_variables = _extract_variable_defs(program.statements)
 
             # Recursively resolve nested imports in a fresh sub-resolver
             sub_resolver = ModuleResolver(
@@ -324,7 +376,6 @@ class ModuleResolver:
 
             # Analyse and compile
             analyzed = sub_analyzer.analyze(program)
-            _check_module_globals(sub_analyzer, import_path, location)
             compiled = Compiler(
                 cell_vars=sub_analyzer.cell_vars,
                 free_vars=sub_analyzer.free_vars,
@@ -332,11 +383,12 @@ class ModuleResolver:
                 variable_arity_functions=sub_resolver.variable_arity_functions,
                 enums=sub_analyzer.enums,
                 class_parents=sub_analyzer.class_parents,
-            ).compile(analyzed)
+            ).compile(analyzed, imports=sub_resolver.import_plans)
 
             # Tag this module's own code, so its functions see its own globals
             for code in (compiled.main, *compiled.functions.values()):
                 code.module = str(path)
+            compiled.main.name = "<module>"
 
             # Build merged function/struct dicts (transitive + own)
             all_functions = {**sub_resolver.merged_functions, **compiled.functions}
@@ -379,39 +431,19 @@ class ModuleResolver:
                 exported_structs=exported_structs,
                 exported_classes=exported_classes,
                 exported_enums=exported_enums,
+                exported_variables=exported_variables,
+                module=str(path),
+                modules={**sub_resolver.merged_modules, str(path): compiled.main},
                 stdlib_handlers=sub_resolver.merged_stdlib_handlers,
                 stdlib_constants=sub_resolver.merged_stdlib_constants,
             )
             self._cache[path] = result
             return result
         finally:
-            self._resolving.discard(path)
+            self._resolving.pop()
 
 
 # -- Extraction helpers -------------------------------------------------------
-
-
-def _check_module_globals(
-    analyzer: SemanticAnalyzer, import_path: str, location: SourceLocation
-) -> None:
-    """Refuse a module whose functions need its top-level variables.
-
-    A module's top-level code never runs when it is imported, so its
-    ``let`` and ``const`` variables never get a value. A function that
-    uses one would fail as soon as it was called; say so at the import
-    instead. (Its functions, structs, classes, enums and imported stdlib
-    constants are all fine.)
-    """
-    for function, names in sorted(analyzer.global_vars.items()):
-        needed = sorted(names & analyzer.top_level_variables)
-        if needed:
-            name = source_name(needed[0])
-            msg = (
-                f"Function '{function}' in module '{import_path}' uses the top-level "
-                f"variable '{name}', but a module's top-level code doesn't run when it "
-                "is imported"
-            )
-            raise PebbleImportError(msg, line=location.line, column=location.column)
 
 
 def _extract_function_defs(stmts: list[Statement]) -> dict[str, int]:
@@ -432,3 +464,21 @@ def _extract_class_defs(stmts: list[Statement]) -> dict[str, int]:
 def _extract_enum_defs(stmts: list[Statement]) -> dict[str, list[str]]:
     """Extract top-level enum names and variant lists from a statement list."""
     return {stmt.name: list(stmt.variants) for stmt in stmts if isinstance(stmt, EnumDef)}
+
+
+def _extract_variable_defs(stmts: list[Statement]) -> dict[str, bool]:
+    """Extract top-level ``let`` and ``const`` names, each mapped to True for a ``const``."""
+    variables: dict[str, bool] = {}
+    for stmt in stmts:
+        match stmt:
+            case Assignment():
+                variables[stmt.name] = False
+            case ConstAssignment():
+                variables[stmt.name] = True
+            case UnpackAssignment():
+                variables.update(dict.fromkeys(stmt.names, False))
+            case UnpackConstAssignment():
+                variables.update(dict.fromkeys(stmt.names, True))
+            case _:
+                pass
+    return variables

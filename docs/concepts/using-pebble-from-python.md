@@ -191,6 +191,23 @@ with tempfile.TemporaryDirectory() as folder:
 assert output == "42\n"
 ```
 
+A compiled program sets its modules up afresh every time it runs, so one
+run never sees what an earlier run did to a module's variables:
+
+```python
+import tempfile
+from pathlib import Path
+
+from pebble import compile_source
+
+counter = "let count = 0\nfn tick() {\n    count = count + 1\n    return count\n}\n"
+with tempfile.TemporaryDirectory() as folder:
+    Path(folder, "counter.pbl").write_text(counter)
+    program = compile_source('import "counter.pbl"\nprint(tick())', base_dir=Path(folder))
+    assert program.run() == "1\n"
+    assert program.run() == "1\n"
+```
+
 ## Reading the Compiler's Instructions
 
 Some tools don't want to *run* a Pebble program at all. They want to read

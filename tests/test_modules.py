@@ -358,12 +358,11 @@ class TestEndToEnd:
         source = 'import "counter.pbl"\nlet add5 = make_adder(5)\nprint(add5(10))'
         assert run_source_with_imports(source, base_dir=tmp_path) == "15\n"
 
-    def test_module_level_print_does_not_execute(self, tmp_path: Path) -> None:
-        """Top-level print in a module does NOT execute during import."""
+    def test_module_level_print_runs_at_import(self, tmp_path: Path) -> None:
+        """Top-level print in a module runs once, when the module is imported."""
         (tmp_path / "noisy.pbl").write_text("print(999)\nfn quiet() {\n    return 0\n}\n")
         source = 'import "noisy.pbl"\nprint(quiet())'
-        # Only "0\n" — the module's print(999) should not run
-        assert run_source_with_imports(source, base_dir=tmp_path) == "0\n"
+        assert run_source_with_imports(source, base_dir=tmp_path) == "999\n0\n"
 
 
 class TestReplImport:

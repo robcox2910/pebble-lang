@@ -1,6 +1,6 @@
 ---
 title: "Modules: sharing code between files"
-description: "How Pebble's import and from ... import share functions, structs and classes between .pbl files, and how the resolver finds and checks them."
+description: "How Pebble's import and from ... import share functions, structs, classes and variables between .pbl files, how a module's code runs once when it is first imported, and how the resolver finds and checks modules."
 ---
 
 # Modules
@@ -14,8 +14,8 @@ toolbox. That way, everyone builds their own tools once, and the
 whole group benefits.
 
 A **module** in Pebble is like a friend's toolbox. It's a `.pbl`
-file full of functions and structs that you can borrow into your
-own program.
+file full of functions, structs and variables that you can borrow
+into your own program.
 
 ## Why Modules?
 
@@ -39,8 +39,9 @@ import "helpers.pbl"
 print(add(1, 2))   # 3
 ```
 
-This brings in *every* function, struct, and class that `helpers.pbl`
-defines. It's the easiest way to grab a whole toolbox at once.
+This brings in *every* function, struct, class, enum and top-level
+variable that `helpers.pbl` defines. It's the easiest way to grab a
+whole toolbox at once.
 
 ## Importing Specific Names
 
@@ -57,26 +58,48 @@ Names you don't list stay out of your program. This is like saying
 
 ## What Gets Imported
 
-Only **definitions** travel between files:
+These travel from a module into the file that imports it:
 
 - `fn` function definitions
 - `struct` struct definitions
 - `class` class definitions
 - `enum` enum definitions
+- `let` and `const` variables written at the top of the module (not
+  inside a function, loop or `if`)
 
-Executable statements like `print(...)`, `let x = ...`, or loops
-do **not** run when you import a module. The module's code is read
-for its blueprints, not executed line by line.
+## A Module Runs Once, When You First Import It
+
+Opening a new toolbox for the first time means unpacking it: setting
+out the tools and filling up anything that needs filling. Pebble does
+the same with a module. The **first** time a module is imported, Pebble
+runs the module's top-level code from top to bottom, just like it runs
+your own program. Then it carries on with the file that imported it.
 
 ```pebble
 # noisy.pbl
-print("I am noisy!")       # this does NOT execute during import
-fn quiet() { return 0 }   # this IS available to importers
+print("Setting up noisy.pbl")
+
+fn quiet() {
+    return 0
+}
 ```
 
-Because a module's `let` lines never run, its top-level variables never
-get a value. So a module function can't use one: Pebble stops at the
-`import` and tells you why, instead of letting the function fail later.
+```pebble
+import "noisy.pbl"
+
+print("Hello from main")
+print(quiet())
+```
+
+```
+Setting up noisy.pbl
+Hello from main
+0
+```
+
+The module's `print` ran at the `import`, before `print("Hello from
+main")`. Its `let` and `const` lines run too, so its variables get their
+values, and its functions can use them:
 
 ```pebble
 # prices.pbl
@@ -89,19 +112,121 @@ fn cost(n) {
 
 ```pebble
 import "prices.pbl"
+
 print(cost(3))
-# Error: Function 'cost' in module 'prices.pbl' uses the top-level variable
-# 'rate', but a module's top-level code doesn't run when it is imported
+print(rate)
 ```
 
-Pass the value in as a parameter instead (`fn cost(n, rate)`), or put the
-function in your main program, where top-level variables work as usual
-(see [Functions](functions.md#using-variables-from-outside-globals)).
+```
+6
+2
+```
 
-A module function *can* use anything else from its own file -- other
-functions, structs, classes, enums -- and any stdlib names the module
-imported itself. It always gets its own module's names, never a variable
-of the same name in the file that imported it:
+### Only Once, However Many Imports
+
+If two modules both import the same module, it is still set up only
+once, and everyone shares it. Here a counter is shared by a red button
+and a blue button:
+
+```pebble
+# counter.pbl
+print("Setting up the counter")
+let count = 0
+
+fn tick() {
+    count = count + 1
+    return count
+}
+```
+
+```pebble
+# red.pbl
+import "counter.pbl"
+
+fn red_button() {
+    return tick()
+}
+```
+
+```pebble
+# blue.pbl
+import "counter.pbl"
+
+fn blue_button() {
+    return tick()
+}
+```
+
+```pebble
+import "red.pbl"
+import "blue.pbl"
+
+print(red_button())
+print(blue_button())
+print(red_button())
+```
+
+```
+Setting up the counter
+1
+2
+3
+```
+
+"Setting up the counter" appears once, and both buttons add to the same
+`count`. Pebble remembers every module it has already set up (in the
+REPL too, from one line to the next), so importing it again just hands
+back the same module.
+
+### An Imported Variable Is a Copy of the Name
+
+When you import a variable, your file gets its **own** name for the
+value the variable had at the moment of the import. This is exactly how
+Python's `from ... import` works. If the module's functions later change
+the module's variable, your copy doesn't follow:
+
+```pebble
+import "counter.pbl"
+
+tick()
+tick()
+print(count)
+print(tick())
+```
+
+```
+Setting up the counter
+0
+3
+```
+
+`count` is still `0` in this file, but the counter itself has moved on,
+so the third `tick()` returns `3`. To see the module's current value, ask
+the module: give it a function that returns it. (A list is different: a
+list you import is the very same list the module has, so if the module
+`push`es onto it, you see the new item.)
+
+You can reassign an imported `let` variable in your own file; that only
+changes your copy, never the module's. An imported `const` stays
+constant, so reassigning it is an error, just as in the module itself.
+
+```pebble
+import "prices.pbl"
+
+rate = 10
+print(rate)
+print(cost(3))
+```
+
+```
+10
+6
+```
+
+A module function can use anything from its own file -- its variables,
+other functions, structs, classes, enums -- and any stdlib names the
+module imported itself. It always gets its own module's names, never a
+variable of the same name in the file that imported it:
 
 ```pebble
 # shapes.pbl
@@ -115,6 +240,13 @@ fn circle_area(r) {
 ```pebble
 import "shapes.pbl"
 print(circle_area(1))   # 3.141592653589793
+```
+
+```pebble
+from "prices.pbl" import cost
+
+let rate = 100
+print(cost(3))   # 6 -- cost uses prices.pbl's rate, not this one
 ```
 
 ## File Paths
@@ -175,7 +307,9 @@ print(top())   # 111
 ```
 
 Pebble handles the chain for you and never compiles the same module
-twice.
+twice. When `a.pbl` is imported, it first imports `b.pbl`, which first
+imports `c.pbl`, so their top-level code runs innermost first: `c.pbl`,
+then `b.pbl`, then `a.pbl`, then your program carries on.
 
 ## Built-in Modules
 
@@ -213,10 +347,14 @@ module functions and constants.
 
 2. **No circular imports.** If `a.pbl` imports `b.pbl`, then `b.pbl`
    cannot import `a.pbl` (directly or through a chain). Pebble
-   detects this and reports an error.
+   detects this before anything runs and reports an error that names
+   the whole loop. (Python lets you do this and hands you a
+   half-set-up module; Pebble keeps things simple and says no.)
 
-3. **No `export` keyword.** Every top-level `fn`, `struct`, `class` and
-   `enum` is automatically available to importers.
+3. **No `export` keyword.** Every top-level `fn`, `struct`, `class`,
+   `enum`, `let` and `const` is automatically available to importers.
+   A name you import can't also be declared with `let` in your file --
+   that's the "already declared" error you'd get for any duplicate.
 
 4. **Imported names go into your scope.** There are no namespaces
    (separate boxes of names, like Python's `math.sqrt`) or prefixes -- `add` from `math.pbl` is just called `add`.
@@ -231,8 +369,9 @@ import "nonexistent.pbl"
 # Error: Module 'nonexistent.pbl' not found
 
 # Circular import
-# a.pbl imports b.pbl, b.pbl imports a.pbl
-# Error: Circular import detected: 'a.pbl'
+# chicken.pbl imports eggs.pbl, eggs.pbl imports chicken.pbl
+import "chicken.pbl"
+# Error: Circular import: chicken.pbl -> eggs.pbl -> chicken.pbl
 
 # Name not exported
 from "math.pbl" import multiply
@@ -243,6 +382,32 @@ let x = 1
 import "math.pbl"
 # Error: Imports must appear at the top of the file
 ```
+
+A mistake in a module's own code shows up when its code runs, at the
+import. The error names the module's file, so you know which file the
+line number belongs to:
+
+```pebble
+# settings.pbl
+let width = 10
+let height = 0
+let ratio = width / height
+```
+
+```pebble
+import "settings.pbl"
+
+print(ratio)
+```
+
+```
+Traceback (most recent call last):
+  line 1, in <main>
+Error: Division by zero at line 3, column 19 in settings.pbl
+```
+
+Line 1 of your program (the `import`) ran `settings.pbl`, and the
+division on line 3 of `settings.pbl` went wrong.
 
 ## Practical Examples
 
@@ -286,8 +451,8 @@ print(moved)                   # Point(x=4, y=5)
 
 ## How It Works Under the Hood
 
-When Pebble sees an `import` statement, here's what happens at
-compile time (before any code runs):
+Importing happens in two halves. At compile time (before any code
+runs), the **resolver** finds and checks every module:
 
 ```mermaid
 flowchart TD
@@ -297,19 +462,33 @@ flowchart TD
     C -- No --> E{Circular?}
     E -- Yes --> F[Error: circular import]
     E -- No --> G[Read file]
-    G --> H[Lex → Parse → Resolve nested imports → Analyze → Compile]
-    H --> I[Extract exported fn/struct names]
+    G --> H[Lex → Parse → Resolve nested imports → Analyse → Compile]
+    H --> I[Note exported fn, struct, class, enum and variable names]
     I --> J[Cache result]
     J --> K[Register names in importer's scope]
-    K --> L[Merge all functions/structs into CompiledProgram]
+    K --> L[Merge functions, structs and the module's top-level code into CompiledProgram]
 ```
 
-The key insight: no new bytecode opcodes are needed. The resolver
-compiles each module independently, extracts its function and struct
-definitions, and merges them into the importing program's
-`CompiledProgram`. At runtime (while the program runs), calling an imported function is
-exactly like calling a local one -- the VM doesn't know the
-difference.
+The module's functions are merged into your program, so calling an
+imported function is exactly like calling a local one. The module's
+top-level code is kept too, and the compiler turns the `import`
+statement itself into two new instructions:
+
+```
+IMPORT_MODULE "prices.pbl"                  # set the module up, if not done yet
+LOAD_MODULE_VARIABLE "prices.pbl:rate"      # push the module's rate
+STORE_NAME "rate"                           # keep it as this file's rate
+```
+
+(The real operands hold the module's full path.) At runtime (while the
+program runs), `IMPORT_MODULE` checks whether the module is already set
+up. If not, the VM gives the module a fresh table of top-level variables
+of its own, pushes a frame that runs the module's top-level code in that
+table, and marks the module as set up when that code finishes. The
+module's functions use the same table whenever they read or change one
+of the module's variables, which is why they never see yours. Then one
+`LOAD_MODULE_VARIABLE` and `STORE_NAME` pair copies each imported
+variable into your file.
 
 ## Summary
 
@@ -318,13 +497,14 @@ difference.
 | `import "path.pbl"` | Bring in all functions, structs, classes, and enums from a file module |
 | `from "path.pbl" import name` | Bring in specific names only |
 | `import "math"` / `import "io"` | Import a built-in stdlib module |
-| `fn` / `struct` in a module | Automatically available to importers |
-| `print(...)` in a module | Does NOT execute during import |
-| A module function using the module's own `let` variable | Import error (that `let` never runs) |
+| `fn`, `struct`, `class`, `enum`, `let`, `const` in a module | Automatically available to importers |
+| A module's top-level code (like `print(...)`) | Runs once, the first time the module is imported |
+| A module function using the module's own variable | Works: the module's `let` ran at the import |
+| Importing a variable | Copies the value it had at the import into your file |
 | Relative paths | Resolved from the importing file's directory |
 | Built-in module names | Checked before file lookup (`"math"`, `"io"`) |
 | Circular imports | Detected and reported as an error |
-| Caching | Each module is compiled at most once |
+| Caching | Each module is compiled at most once and set up at most once per run |
 
 ## What's Next
 

@@ -122,10 +122,23 @@ show()   # 2
 ```
 
 Functions that come from an [imported module](modules.md) use their own
-module's noticeboard, never the one in the file that imported them. A
-module's top-level code doesn't run when it is imported, so that
-noticeboard only holds the stdlib constants (like `pi`) the module
-imported; its functions, structs and classes are found by name as usual.
+module's noticeboard, never the one in the file that imported them.
+
+### Setting Up a Module: IMPORT_MODULE
+
+Each imported module has a noticeboard of its own. The first time the VM
+meets `IMPORT_MODULE` for a module, it pins up a fresh, empty noticeboard
+for it (holding just the stdlib constants, like `pi`), then pushes a
+frame that runs the module's top-level code with that noticeboard as its
+variables. So the module's `let` and `const` lines fill in *its*
+noticeboard, never yours. When the module's code reaches its `HALT`, the
+VM pops that frame, notes "this module is set up", and carries on with
+the file that imported it. The next `IMPORT_MODULE` for the same module
+does nothing at all, which is why a module's code runs only once.
+
+Right after, a `LOAD_MODULE_VARIABLE` pushes a value from the module's
+noticeboard, and a `STORE_NAME` copies it onto the importer's, once for
+each variable it imports.
 
 > **See also:** Frames are also the building blocks of
 > [Stack Traces](stack-traces.md) -- when an error happens, the VM

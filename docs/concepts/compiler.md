@@ -423,7 +423,9 @@ If a function makes its own `let count` (or has a parameter called
 | `GET_ITER` | — | Pop a value and push an iterator over it |
 | `FOR_ITER` | target | Advance the iterator; jump to *target* when exhausted |
 | `PRINT` | — | Pop and print the top value |
-| `HALT` | — | Stop the program |
+| `IMPORT_MODULE` | path | Run an imported file's top-level code, the first time only |
+| `LOAD_MODULE_VARIABLE` | path:name | Push one of an imported file's top-level variables |
+| `HALT` | — | Stop the program (or, for an imported file, finish setting it up) |
 
 ## What's Next
 

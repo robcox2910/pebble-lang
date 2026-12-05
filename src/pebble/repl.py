@@ -27,7 +27,7 @@ from pebble.parser import Parser
 from pebble.resolver import ModuleResolver
 from pebble.stdlib import StdlibHandler
 from pebble.type_checker import type_check
-from pebble.vm import VirtualMachine
+from pebble.vm import ModuleState, VirtualMachine
 
 _PROMPT = "pebble> "
 _CONTINUATION = "... "
@@ -57,6 +57,7 @@ class Repl:
         self._stdlib_handlers: dict[str, tuple[int | tuple[int, ...], StdlibHandler]] = {}
         self._stdlib_constants: dict[str, Value] = {}
         self._variable_arity_functions: dict[str, int] = {}
+        self._module_state = ModuleState()
         self._output: TextIO = output or sys.stdout
 
     def eval_line(self, source: str) -> None:
@@ -93,7 +94,7 @@ class Repl:
             class_methods=self._class_methods,
             functions=self._functions,
             variable_arity_functions=all_var_arity,
-        ).compile(analyzed)
+        ).compile(analyzed, imports=resolver.import_plans)
         compiled = optimize(compiled)
 
         # Merge new functions and structs with previously-defined ones
@@ -119,6 +120,7 @@ class Repl:
             class_methods=all_class_methods,
             enums=all_enums,
             class_parents=all_class_parents,
+            modules=resolver.merged_modules,
         )
 
         # Merge stdlib handlers from this eval round
@@ -131,6 +133,7 @@ class Repl:
             self._variables,
             stdlib_handlers=all_stdlib_handlers,
             stdlib_constants=all_stdlib_constants,
+            module_state=self._module_state,
         )
 
         # Success — persist state
