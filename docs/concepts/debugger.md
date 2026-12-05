@@ -1,3 +1,8 @@
+---
+title: "The bytecode debugger: step through a program"
+description: "How to use pebble --debug to step through a program, set breakpoints and look at variables, the value stack and the call stack."
+---
+
 # Bytecode Debugger
 
 ## What Is a Debugger?
@@ -35,7 +40,7 @@ That's where you type debugger commands.
 | `clear 5`   |       | Remove the breakpoint at line 5     |
 | `print x`   | `p x` | Show the value of variable `x`      |
 | `locals`    |       | Show all local variables            |
-| `stack`     |       | Show the operand stack              |
+| `stack`     |       | Show the operand stack (the VM's pile of values) |
 | `backtrace` | `bt`  | Show the call stack with line numbers|
 | `list`      | `l`   | Show source code around current line|
 | `help`      | `h`   | Show all commands                   |
@@ -179,3 +184,7 @@ The debugger returns `CONTINUE` after each `step` or `continue` command, and
 - Set **breakpoints** to jump straight to the interesting parts
 - The debugger hooks into the VM's execution loop without changing it
 - The hook pattern keeps the debugger code completely separate from the VM code
+
+## What's Next
+
+The [Formatter](formatter.md) tidies the layout of your code so it always looks the same.

@@ -1,3 +1,8 @@
+---
+title: "Pattern matching with match and case"
+description: "How Pebble's match statement sorts a value into cases: literals, wildcards, captures, or-patterns and enums, and the checks the analyzer makes."
+---
+
 # Pattern Matching
 
 ## Sorting Values into Boxes
@@ -160,7 +165,8 @@ only work with literal values.
 
 Pebble requires every match to be **exhaustive** -- the last case must
 be a wildcard (`_`) or a capture (`let x`) that catches anything not
-handled above. This catches mistakes at compile time:
+handled above. This catches mistakes at compile time (before the program
+runs):
 
 ```pebble
 # This is an ERROR -- what if x is 3?
@@ -265,7 +271,8 @@ end
 ## How It Works Under the Hood
 
 The compiler turns a `match` statement into a chain of equality tests
-using a hidden temporary variable. No new opcodes are needed -- it
+using a hidden temporary variable. No new opcodes (bytecode instructions;
+see [Compiler](compiler.md)) are needed -- it
 reuses the same instructions as `if`/`else`.
 
 | Step | What happens |
@@ -288,3 +295,7 @@ instructions -- if any alternative matches, the case body runs.
 | Wildcard | `case _` | Anything | No |
 | Capture | `case let x` | Anything | Yes -- into `x` |
 | OR | `case 1 \| 2 \| 3` | Any of those | No |
+
+## What's Next
+
+[List Comprehensions](list-comprehensions.md) build a whole list in one line by transforming and filtering another.

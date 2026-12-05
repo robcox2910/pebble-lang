@@ -1,6 +1,8 @@
 # Pebble
 
-An educational compiler and bytecode VM for the **Pebble** programming language.
+Build your own small programming language in Python: a lexer, a parser, a compiler and the virtual machine that runs it.
+
+Part of the [From scratch in Python](https://robcox2910.github.io/) series.
 
 Pebble is a small imperative language that compiles to bytecode and runs on a
 custom stack-based virtual machine. The project is designed for learning how
@@ -26,7 +28,7 @@ compilers work, built incrementally using TDD.
 
 ## Example
 
-```
+```pebble
 let count = 0
 while count < 5 {
     if count > 0 {

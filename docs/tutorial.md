@@ -351,6 +351,7 @@ Pebble, `print` isn't a keyword; the lexer sorts it as an
 `IDENTIFIER`, so the parser checks the word itself. After the
 statement there must be nothing left on the line but `EOF`.
 
+<!-- fmt:off -->
 ```python
     def statement(self):
         """Parse a whole line: either `let name = expression` or `print(expression)`."""
@@ -370,6 +371,7 @@ statement there must be nothing left on the line but `EOF`.
         self.take("EOF")
         return node
 ```
+<!-- fmt:on -->
 
 `run` takes a whole program, skips blank lines, and sends each line
 through all three stages: tokens, then a tree, then the answer. One

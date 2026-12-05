@@ -158,3 +158,7 @@ of your program. See [Statements](statements.md) for the full picture.
 | Associativity | Tiebreaker -- left to right for same priority |
 | Pratt parsing | A tug-of-war where stronger operators pull first |
 | Parentheses | "Do this part first!" brackets |
+
+## What's Next
+
+Before going further down the line, [Types](types.md) looks at the kinds of value a Pebble program works with: numbers, text, lists and more.

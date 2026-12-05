@@ -1,3 +1,8 @@
+---
+title: "Property testing: a monkey at the typewriter"
+description: "How Pebble is tested with Hypothesis property tests: thousands of random programs checked against rules that must always hold, and the bugs they found."
+---
+
 # Property Testing (A Monkey at the Typewriter)
 
 ## The Typing Monkey

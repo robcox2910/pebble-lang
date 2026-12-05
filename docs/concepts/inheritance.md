@@ -1,3 +1,8 @@
+---
+title: "Inheritance: classes that build on other classes"
+description: "How a Pebble class extends a parent class, inherits its fields and methods, overrides them and calls the parent's version with super."
+---
+
 # Inheritance
 
 ## Building on What Already Exists
@@ -8,7 +13,7 @@
 
 Imagine you're designing characters for a video game. Every character
 has a **name** and **health points (hp)**. But some characters are
-special -- a **Warrior** also has **armor**, and a **Mage** also has
+special -- a **Warrior** also has **armour**, and a **Mage** also has
 **mana**.
 
 You *could* copy all the shared fields (`name`, `hp`) into every class.
@@ -24,7 +29,7 @@ another class. Think of a family tree:
 - A **Puppy** is a kind of Dog that yips instead of barking, and
   also has a `toy`.
 
-Each one extends the last, adding new data and new behaviors. The Dog
+Each one extends the last, adding new data and new behaviours. The Dog
 doesn't need to re-define `name` -- it inherits it from Animal.
 
 ## Defining a Child Class
@@ -253,7 +258,7 @@ print(m.cast_spell(30)) # prints: Gandalf casts a spell!
 print(m.is_alive())     # prints: true (inherited from Character)
 ```
 
-The Warrior overrides `take_damage` to account for armor, while the
+The Warrior overrides `take_damage` to account for armour, while the
 Mage adds a new `cast_spell` method. Both inherit `is_alive` and
 `status` from Character without rewriting them.
 
@@ -296,8 +301,8 @@ class Dog extends Animal {
 
 ### Compile-Time Resolution
 
-Pebble resolves all inheritance **at compile time**. There's no runtime
-lookup of parent classes or method resolution order. The compiler does
+Pebble resolves all inheritance **at compile time**, before the program
+runs. There's no runtime lookup of parent classes or method resolution order. The compiler does
 the heavy lifting:
 
 1. **Field merging** -- the compiler walks up the parent chain and
@@ -318,7 +323,8 @@ the heavy lifting:
 ### No New Opcodes
 
 The existing `CALL` and `CALL_INSTANCE_METHOD` opcodes handle
-everything. The compiler pre-populates mangled function names so the
+everything. The compiler pre-populates mangled function names (like
+`"Dog.bark"`, see [Classes](classes.md#how-it-works-under-the-hood)) so the
 VM doesn't need to know about inheritance at all. Here's the flow:
 
 ```mermaid
@@ -347,14 +353,6 @@ sequenceDiagram
 This design keeps things simple -- the VM just follows function
 pointers without caring where they came from.
 
-## What's Next?
-
-You've now seen how child classes build on parent classes. Inheritance
-also works with **operator overloading** -- a child class inherits
-the parent's dunder methods (like `__add__` and `__str__`) and can
-override them or call `super.__add__()`. See
-[Operator Overloading](operator-overloading.md) for the full story.
-
 ## Summary
 
 | Syntax | What it does |
@@ -365,3 +363,7 @@ override them or call `super.__add__()`. See
 | `fn method(self) { }` in child | Override a parent method |
 | `super.method()` | Call the parent's version of a method |
 | `type(child)` | Returns the child class name (e.g. `"Dog"`) |
+
+## What's Next
+
+Inheritance also works with operators: a child class gets the parent's special methods (like `__add__` and `__str__`) and can override them. [Operator Overloading](operator-overloading.md) tells the full story.

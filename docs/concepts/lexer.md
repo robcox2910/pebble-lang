@@ -78,7 +78,7 @@ can say exactly *where* the mistake is in your code.
 
 The lexer catches two kinds of mistakes:
 
-### Unterminated strings
+### Unterminated Strings
 
 If you open a string with `"` but forget to close it:
 
@@ -89,7 +89,7 @@ let name = "Alice
 The lexer reaches the end of the file while still inside the string and
 reports: **"Unterminated string at line 1, column 12"**
 
-### Unexpected characters
+### Unexpected Characters
 
 If you use a character that Pebble doesn't understand:
 
@@ -132,3 +132,7 @@ because the lexer only matches *whole* words.
 | Single-pass | One trip through the mail bag, left to right |
 | Look-ahead | Peeking at the next letter to decide the bin |
 | Source location | The return address on each letter |
+
+## What's Next
+
+Next, [Error Messages](errors.md) shows how Pebble points at the exact spot where something went wrong, starting with the lexer's own errors.

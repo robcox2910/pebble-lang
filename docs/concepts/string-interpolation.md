@@ -1,3 +1,8 @@
+---
+title: "String interpolation: fill in the blanks"
+description: "How Pebble puts values inside a string with curly braces, like \"Hello, {name}!\", and how the compiler turns it into bytecode."
+---
+
 # String Interpolation
 
 ## Fill-in-the-Blanks
@@ -74,16 +79,21 @@ segments:
 "hello {name} end"
 ```
 
-becomes the token sequence:
+becomes this list of [tokens](tokens.md):
 
 ```
 STRING_START("hello ")   →   IDENTIFIER(name)   →   STRING_END(" end")
 ```
 
 The **parser** collects these into a `StringInterpolation` node. The
-**compiler** emits code to push each part onto the stack, then a
+**compiler** emits code to push each part onto the stack (the [VM](vm.md)'s
+pile of values), then a
 `BUILD_STRING` instruction that pops them all and joins them into one
 string.
 
 Think of it like making a sandwich: each ingredient is stacked up, then
 `BUILD_STRING` squashes them all together into one finished sandwich.
+
+## What's Next
+
+[Arrays](arrays.md) (Pebble calls them lists) hold many values in order, in one variable.

@@ -3,25 +3,45 @@ title: "Build your own programming language and compiler in Python"
 description: "Pebble is a small programming language built from scratch in Python: lexer, parser, compiler and bytecode virtual machine, explained step by step."
 ---
 
-# Pebble: Build your own programming language and compiler in Python
-
-## What Is a Compiler?
+# Pebble: Build Your Own Programming Language and Compiler in Python
 
 Imagine you only speak English, and you need to give instructions to a robot
 that only understands a list of numbered steps. You'd need a **translator** who
-can read your English sentences and convert them into the robot's numbered
-instructions. That translator is a **compiler**.
+can read your English sentences and turn them into the robot's numbered
+instructions. That translator is a **compiler**, and Pebble is a small
+programming language with a compiler you can read from start to finish.
 
-## The Pebble Language
+## What You'll Learn
 
-**Pebble** is a small programming language designed for learning. It's simple
-enough to understand completely, but powerful enough to do real things:
-calculate numbers, make decisions, repeat actions, and organise code into
-reusable functions.
+- How a program's text is cut into tokens and built into a tree
+- How a compiler checks a program and turns it into simple numbered
+  instructions (bytecode)
+- How a virtual machine follows those instructions to run the program
+- How features like functions, closures, classes, generators and
+  `async` work underneath
+- How tools like a debugger, a formatter and a linter are built
 
-Here's what Pebble code looks like:
+## Where to Start
 
+1. Build your own first: the [step-by-step tutorial](tutorial.md) has you
+   write a tiny language of your own, with a lexer, a parser that knows
+   `*` comes before `+`, an evaluator, variables and `print`, in plain
+   Python.
+2. Then read the first concept page, [Tokens](concepts/tokens.md): the
+   small labelled pieces a program is cut into.
+3. Then follow the menu in order. Each page ends with a link to the next.
+
+## Install
+
+You need Python 3.14 or newer. Type this in a terminal:
+
+```bash
+pip install fromscratch-pebble
 ```
+
+Save this program in a file called `hello.pbl`:
+
+```pebble
 let greeting = "Hello, world!"
 print(greeting)
 
@@ -31,6 +51,39 @@ while count < 5 {
     count = count + 1
 }
 ```
+
+Then run it:
+
+```bash
+pebble hello.pbl
+```
+
+It prints:
+
+```
+Hello, world!
+0
+1
+2
+3
+4
+```
+
+Type `pebble` on its own to start the [REPL](concepts/repl.md), where you
+can type Pebble one line at a time and see the answer straight away.
+
+You can also get the whole series at once with
+`pip install fromscratch-pystack`. To read the code or run the tests,
+clone it from [GitHub](https://github.com/robcox2910/pebble-lang) and
+install [uv](https://docs.astral.sh/uv/getting-started/installation/),
+then run `uv sync --all-extras` and `uv run pytest`.
+
+## The Pebble Language
+
+**Pebble** is a small programming language designed for learning. It's simple
+enough to understand completely, but powerful enough to do real things:
+calculate numbers, make decisions, repeat actions, and organise code into
+reusable functions. The program in [Install](#install) above is Pebble.
 
 ## How a Compiler Works
 
@@ -89,46 +142,4 @@ know how it works, you understand it on a completely different level.
 | **Optimizer** | Smart cook | Remove unnecessary steps |
 | **VM** | Cook following the recipe | Execute the bytecode |
 
-## Install
-
-Pebble needs Python 3.14 or newer. Type this in a terminal:
-
-```bash
-pip install fromscratch-pebble
-```
-
-Or get the whole series at once with `pip install fromscratch-pystack`. To read the code or run the tests, clone it from [GitHub](https://github.com/robcox2910/pebble-lang).
-
-## Run Your First Program
-
-Save the example above in a file called `hello.pbl`, then run it:
-
-```bash
-pebble hello.pbl
-```
-
-It prints:
-
-```
-Hello, world!
-0
-1
-2
-3
-4
-```
-
-Type `pebble` on its own to start the [REPL](concepts/repl.md), where you
-can type Pebble one line at a time and see the answer straight away.
-
-## Let's Start!
-
-Want to build one yourself first? The
-[step-by-step tutorial](tutorial.md) has you write a tiny language of
-your own, with a lexer, a parser that knows `*` comes before `+`, an
-evaluator, variables and `print`, in plain Python.
-
-Or start with the concept pages, in the order of the menu. The first
-is [Tokens](concepts/tokens.md), the small labelled pieces a program is
-cut into. Then [Lexer](concepts/lexer.md) shows how the cutting is done --
-the first step on the assembly line.
+This project is part of the [From scratch in Python](https://robcox2910.github.io/) series.

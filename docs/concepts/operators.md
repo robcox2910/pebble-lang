@@ -1,3 +1,8 @@
+---
+title: "Operators: maths, comparisons and logic"
+description: "Pebble's operators for maths, comparisons, logic and bits, which ones run first, and what happens with really big numbers."
+---
+
 # Operators
 
 An **operator** is a symbol that tells Pebble to do something with one or
@@ -373,3 +378,7 @@ print(2 ** 2 ** 3)   # prints: 256
 | Chained comparisons | Checking if a number is between two values |
 | Precedence | The order-of-operations rule from maths |
 | Parentheses | "Do this part first!" |
+
+## What's Next
+
+[Statements](statements.md) are the instructions that use those values: making variables, `if`, loops and blocks.

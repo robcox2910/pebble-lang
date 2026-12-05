@@ -1,3 +1,8 @@
+---
+title: "Using Pebble from Python: the public API"
+description: "How to run, check, compile and format Pebble programs from Python with run_source, compile_source, check and format_source, and add your own modules."
+---
+
 # Using Pebble from Python
 
 ## The Front Door
@@ -135,10 +140,8 @@ value:
 ```python
 from pebble import StdlibModule, Value, run_source
 
-
 def hello(args: list[Value]) -> Value:
     return f"Hello, {args[0]}!"
-
 
 greet = StdlibModule(
     functions={"hello": (1, hello)},
@@ -271,6 +274,10 @@ these docs describe, one stage after another:
 
 The front door just presses all six buttons for you, in order.
 
-## See also
+## See Also
 
 - [PyStack](https://robcox2910.github.io/pystack/) -- see Pebble programs running with the whole stack of PyWeb, PyDB, PyMQ and friends plugged in.
+
+## What's Next
+
+[Type Annotations](type-annotations.md) let you label what kind of value a variable or parameter should hold.

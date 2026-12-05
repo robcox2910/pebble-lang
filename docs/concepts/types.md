@@ -1,3 +1,8 @@
+---
+title: "Types: the kinds of value in Pebble"
+description: "The kinds of value Pebble has (whole numbers, decimals, text, true/false, null, lists, dicts, functions) and how to check and convert them."
+---
+
 # Types
 
 Every value in Pebble has a **type**. Think of a type as a label that tells
@@ -89,7 +94,7 @@ print(x)          # prints: null
 print(type(null))  # prints: null
 ```
 
-### When does null appear?
+### When Does Null Appear?
 
 - **Explicitly**: you write `null` in your code.
 - **Implicit return**: a function that doesn't `return` a value gives back
@@ -103,7 +108,7 @@ fn greet() { print("hi") }
 print(greet())   # prints: hi  then  null
 ```
 
-### Null is falsy
+### Null Is Falsy
 
 In conditions, `null` behaves like `false` -- it means "no":
 
@@ -112,7 +117,7 @@ if null { print("yes") } else { print("no") }   # prints: no
 print(not null)                                   # prints: true
 ```
 
-### Null is not zero
+### Null Is Not Zero
 
 `null` is different from `0`, `false`, and `""`. It means "nothing at
 all", not "zero" or "empty":
@@ -124,7 +129,7 @@ print(null == "")      # prints: false
 print(null == null)    # prints: true
 ```
 
-### What null can't do
+### What Null Can't Do
 
 You can't do maths or comparisons (other than `==` / `!=`) with null --
 it's not a number:
@@ -174,7 +179,7 @@ print(6 / 2)      # prints: 3.0   (still a float!)
 print(7 // 2)     # prints: 3     (floor division — whole number)
 ```
 
-### Converting Between int and float
+### Converting Between `int` and `float`
 
 Use `float()` to turn an integer or string into a float, and `int()` to
 go the other way (it chops off the decimal part):
@@ -219,7 +224,7 @@ print("answer: {x}")   # prints: answer: 42
 
 You can add **type annotations** to variables, function parameters, return
 values, and struct fields to tell Pebble what kind of value belongs there.
-Pebble checks the annotations at runtime and raises an error if the value
+Pebble checks the annotations at runtime (while the program runs) and raises an error if the value
 doesn't match:
 
 ```pebble
@@ -238,7 +243,7 @@ let ages: Dict[String, Int] = {"Alice": 12, "Bob": 13}
 
 Annotations are completely optional -- see
 [Type Annotations](type-annotations.md) for the full guide, including
-[parameterized types](type-annotations.md#parameterized-types-generics)
+[parameterised types](type-annotations.md#parameterised-types-generics)
 like `List[Int]` and `Dict[String, Int]`.
 
 ## Summary
@@ -253,3 +258,7 @@ like `List[Int]` and `Dict[String, Int]`.
 | `/` vs `//` | Sharing pizza: `/` tells you the exact amount, `//` tells you whole slices only |
 | No auto-conversion | You can't hammer with a screwdriver |
 | `str()` / `int()` / `float()` | Reshaping a tool to fit a different drawer |
+
+## What's Next
+
+[Operators](operators.md) are the symbols that do things with those values, like `+`, `==` and `and`.

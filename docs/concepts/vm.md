@@ -59,7 +59,7 @@ A **frame** is like a bookmark. It remembers:
 - Which step you were on (the instruction pointer)
 - Your local variables
 
-### How CALL works
+### How CALL Works
 
 When the VM sees `CALL "add"`:
 
@@ -69,7 +69,7 @@ When the VM sees `CALL "add"`:
 4. It puts the new frame on top of a *frame stack* (a pile of bookmarks!)
 5. It starts following the function's instructions
 
-### How RETURN works
+### How RETURN Works
 
 When the VM sees `RETURN`:
 
@@ -143,7 +143,7 @@ When a runtime error happens, the VM stops and reports what went wrong.
 ## Class Method Calls
 
 When you call a method on a class instance (like `dog.bark()`), the
-VM uses a special opcode called `CALL_INSTANCE_METHOD`. It works like
+VM uses a special opcode (instruction name) called `CALL_INSTANCE_METHOD`. It works like
 `CALL` but with an extra step: it automatically passes the instance
 as the `self` parameter.
 
@@ -220,3 +220,7 @@ Output: `10`
 Want to watch this happen in real time? See the
 [Bytecode Debugger](debugger.md) — it lets you step through each
 instruction and inspect the stack as the VM runs.
+
+## What's Next
+
+That's the whole assembly line. The next pages add features to the language, starting with [String Interpolation](string-interpolation.md): putting values straight into a string.

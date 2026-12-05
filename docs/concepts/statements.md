@@ -1,3 +1,8 @@
+---
+title: "Statements: variables, if, loops and blocks"
+description: "How Pebble statements work: let and const variables, if and else, while and for loops, break and continue, and blocks in curly braces."
+---
+
 # Statements
 
 ## Expressions vs Statements
@@ -420,3 +425,7 @@ problem was found.
 | Newlines | Periods at the end of sentences |
 
 For more on functions, see [Functions](functions.md).
+
+## What's Next
+
+[Functions](functions.md) let you give a group of statements a name and use it again and again.

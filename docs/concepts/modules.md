@@ -1,3 +1,8 @@
+---
+title: "Modules: sharing code between files"
+description: "How Pebble's import and from ... import share functions, structs and classes between .pbl files, and how the resolver finds and checks them."
+---
+
 # Modules
 
 ## The Sharing Machine
@@ -171,7 +176,7 @@ module functions and constants.
    `enum` is automatically available to importers.
 
 4. **Imported names go into your scope.** There are no namespaces
-   or prefixes -- `add` from `math.pbl` is just called `add`.
+   (separate boxes of names, like Python's `math.sqrt`) or prefixes -- `add` from `math.pbl` is just called `add`.
 
 ## Error Cases
 
@@ -259,7 +264,7 @@ flowchart TD
 The key insight: no new bytecode opcodes are needed. The resolver
 compiles each module independently, extracts its function and struct
 definitions, and merges them into the importing program's
-`CompiledProgram`. At runtime, calling an imported function is
+`CompiledProgram`. At runtime (while the program runs), calling an imported function is
 exactly like calling a local one -- the VM doesn't know the
 difference.
 
@@ -276,3 +281,7 @@ difference.
 | Built-in module names | Checked before file lookup (`"math"`, `"io"`) |
 | Circular imports | Detected and reported as an error |
 | Caching | Each module is compiled at most once |
+
+## What's Next
+
+[Using Pebble from Python](using-pebble-from-python.md) shows how to run Pebble programs from your own Python code.

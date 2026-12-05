@@ -1,3 +1,8 @@
+---
+title: "Closures as classes: two ways to build an object"
+description: "How Pebble closures can build objects with private state and methods, compared side by side with classes."
+---
+
 # Closures as Classes
 
 ## Build-a-Robot Two Ways
@@ -18,7 +23,7 @@ options:
 
 - **Way 1 (closures):** Put the counter in a backpack, then hand-write
   an instruction card for each trick (increment, reset, read the count).
-- **Way 2 (classes):** Use a robot-building kit with a labeled
+- **Way 2 (classes):** Use a robot-building kit with a labelled
   compartment for the counter and a printed instruction manual.
 
 Both robots work exactly the same from the outside. The kit version is
@@ -333,8 +338,9 @@ extra convenience, you understand:
   yourself.
 - **Closures are powerful** -- they can create private state, just
   like objects.
-- **Syntactic sugar matters** -- the same idea expressed with cleaner
-  syntax is easier to read, debug, and share.
+- **Syntactic sugar matters** -- syntactic sugar is a tidier way to
+  write something you could already do. The same idea expressed with
+  cleaner syntax is easier to read, debug, and share.
 
 In many real languages (like JavaScript), people used exactly this
 closure pattern before classes were added to the language. Understanding
@@ -356,3 +362,7 @@ both sides helps you read code in any language.
 **Bottom line:** Closures and classes are two sides of the same coin.
 Classes are syntactic sugar that makes the closure pattern cleaner,
 more readable, and more powerful.
+
+## What's Next
+
+[Iterators & Generators](iterators.md) produce values one at a time, only when they're asked for, like dealing cards from a deck.

@@ -1,10 +1,15 @@
+---
+title: "Enums: a menu of fixed choices"
+description: "How Pebble enums define a fixed set of named values, how to use them in comparisons and match, and how the compiler stores them."
+---
+
 # Enums
 
 ## A Menu of Fixed Choices
 
 Imagine you walk into an ice-cream shop. The menu says: Chocolate,
 Vanilla, or Strawberry. You can't order "Purple" -- the shop only
-has the three flavors on the menu.
+has the three flavours on the menu.
 
 An **enum** (short for "enumeration") works the same way. It defines a
 **fixed list of named values** -- and nothing else. If you try to use a
@@ -12,7 +17,7 @@ name that isn't on the list, Pebble catches the mistake before the
 program ever runs.
 
 Enums are perfect for things that have a small, known set of
-possibilities: compass directions, traffic-light colors, days of the
+possibilities: compass directions, traffic-light colours, days of the
 week, game states, and so on.
 
 ## Defining an Enum
@@ -183,7 +188,8 @@ and passes it along to the VM.
    the stack.
 
 Because the compiler knows `Color` is an enum (not a struct or
-variable), it intercepts `Color.Red` at compile time and emits
+variable), it intercepts `Color.Red` at compile time (before the program
+runs) and emits
 `LOAD_ENUM_VARIANT` instead of the usual `LOAD_NAME` + `GET_FIELD`
 pair.
 
@@ -217,3 +223,7 @@ variants instead of numbers or strings.
 | `a == b`                      | True if same enum and same variant          |
 | `case Name.A { ... }`        | Match an enum variant in match/case         |
 | `LOAD_ENUM_VARIANT`           | VM instruction: push an enum variant value  |
+
+## What's Next
+
+[Modules](modules.md) let one Pebble file borrow functions and classes from another.

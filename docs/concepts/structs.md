@@ -1,3 +1,8 @@
+---
+title: "Structs: your own kind of value"
+description: "How Pebble structs bundle named fields into a custom type, how to create and change them, and how the compiler and VM store them."
+---
+
 # Structs
 
 ## The Custom Blueprint
@@ -5,11 +10,11 @@
 Imagine you're building with LEGO. You've been using single bricks
 (numbers, strings, booleans) and bags of bricks (lists). But what if
 you want to build something more specific -- like a little LEGO car
-with a **color**, a **speed**, and a **name**? You'd want a blueprint
-that says: "every car I build has these three labeled compartments."
+with a **colour**, a **speed**, and a **name**? You'd want a blueprint
+that says: "every car I build has these three labelled compartments."
 
 A **struct** is exactly that -- a blueprint for a custom box with
-labeled compartments (called **fields**). You define the blueprint
+labelled compartments (called **fields**). You define the blueprint
 once, then create as many boxes as you want from it.
 
 ## Defining a Struct
@@ -224,7 +229,8 @@ print(list.next.next.value)    # prints: 3
 ### Defining a Struct
 
 When the compiler sees `struct Point { x, y }`, it **does not** emit
-any bytecode. Instead, it stores metadata: the struct name and its
+any [bytecode](compiler.md). Instead, it stores metadata (facts about the
+struct): the struct name and its
 ordered field list. This metadata travels with the compiled program to
 the VM.
 
@@ -237,7 +243,8 @@ If the name matches, it:
 2. Builds a `StructInstance` with those values.
 3. Pushes the instance onto the stack.
 
-No special opcode needed -- the existing `CALL` opcode handles it.
+No special opcode (bytecode instruction) needed -- the existing `CALL`
+opcode handles it.
 
 ### Reading a Field
 
@@ -282,3 +289,7 @@ If you just need to group data, use a struct. If your data needs to
 | `a == b`                | True if same type and all fields match      |
 | `GET_FIELD "name"`      | VM instruction: pop instance, push field    |
 | `SET_FIELD "name"`      | VM instruction: pop value + instance, write |
+
+## What's Next
+
+[Classes](classes.md) are structs that can also do things: they have methods.

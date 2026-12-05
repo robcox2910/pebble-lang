@@ -1,3 +1,8 @@
+---
+title: "The type checker: catching mistakes before running"
+description: "How Pebble's type checker reads type annotations before a program runs and reports mismatches early, and what it can and can't check."
+---
+
 # Type Checker
 
 The **type checker** is a new step in the Pebble pipeline that catches
@@ -180,7 +185,7 @@ The type checker sits between the analyzer and the compiler:
 Source → Lexer → Parser → Analyzer → Type Checker → Compiler → Optimizer → VM
 ```
 
-It receives the analyzed AST and walks every statement, inferring types
+It receives the analysed AST and walks every statement, inferring types
 for expressions and checking them against annotations.
 
 ### Two-Pass Walk
@@ -220,3 +225,7 @@ fn f() {
   is compatible with everything
 - The **runtime checks** remain as a safety net for dynamic values
 - The checker uses a **two-pass walk** to handle forward references
+
+## What's Next
+
+The [REPL](repl.md) lets you type Pebble one line at a time and see the answer straight away.

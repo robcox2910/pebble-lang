@@ -1,3 +1,8 @@
+---
+title: "Stack traces: the trail of breadcrumbs"
+description: "How Pebble shows the chain of function calls that led to an error, and how the VM builds that list from its call stack."
+---
+
 # Stack Traces
 
 ## Following the Breadcrumb Trail
@@ -118,7 +123,8 @@ handled.
 ## Using the Debugger
 
 The debugger's `bt` (backtrace) command shows you the call stack
-*while the program is running*, with line numbers for each frame:
+*while the program is running*, with line numbers for each frame (one
+function call; more on frames below):
 
 ```
 (pdb) bt
@@ -165,3 +171,7 @@ graph TD
 | `<main>` | The top-level program (not inside any function) |
 | Traceback | Pebble's name for the stack trace in the error output |
 | `bt` command | Debugger command to see the call stack while running |
+
+## What's Next
+
+The [Debugger](debugger.md) lets you pause a program and step through it one line, or one instruction, at a time.

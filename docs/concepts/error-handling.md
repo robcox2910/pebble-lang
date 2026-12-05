@@ -1,3 +1,8 @@
+---
+title: "Error handling: try, catch, finally and throw"
+description: "How Pebble programs catch errors while running with try, catch and finally, raise their own with throw, and how the VM unwinds to the right handler."
+---
+
 # Error Handling
 
 ## When Things Go Wrong at Runtime
@@ -243,7 +248,8 @@ division by zero), the VM:
 
 1. Looks at the **exception handler stack** for the nearest handler.
 2. Unwinds the call stack and value stack back to where the handler was
-   set up.
+   set up: it throws away the function calls and values added since the
+   `try` started.
 3. Pushes the error value onto the stack (so `catch e` can bind it).
 4. Jumps to the catch block's first instruction.
 
@@ -263,3 +269,7 @@ function calls that led to the error.
 | Catch | `catch e { ... }` | Handle the error (variable is optional) |
 | Finally | `finally { ... }` | Run cleanup code no matter what |
 | Throw | `throw value` | Create your own error |
+
+## What's Next
+
+[Pattern Matching](match.md) picks what to do by comparing a value against a list of cases.

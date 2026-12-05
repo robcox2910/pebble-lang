@@ -1,3 +1,8 @@
+---
+title: "The REPL: talking to Pebble one line at a time"
+description: "How Pebble's interactive REPL reads, runs and prints one line at a time, remembers variables between lines and recovers from errors."
+---
+
 # REPL
 
 The **REPL** (Read-Eval-Print Loop) is an interactive mode where you can type
@@ -121,3 +126,7 @@ Input 2: print(x + 5)
 Input 3: x = 20
   → VM runs with {x: 10}    → saves {x: 20}
 ```
+
+## What's Next
+
+[Stack Traces](stack-traces.md) show the trail of function calls that led to an error.

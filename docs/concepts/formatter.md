@@ -1,8 +1,13 @@
+---
+title: "The formatter: tidy code, same meaning"
+description: "How pebble fmt rewrites Pebble code in one consistent style without changing what it does, and how it keeps comments in place."
+---
+
 # Formatter
 
 ## What Is a Formatter?
 
-Imagine you share a bedroom with a sibling. You both put your clothes away, but in totally different ways -- one person folds everything neatly and the other just shoves things into drawers. A **formatter** is like a robot that goes through the whole room and organizes everything in the exact same way, every time.
+Imagine you share a bedroom with a sibling. You both put your clothes away, but in totally different ways -- one person folds everything neatly and the other just shoves things into drawers. A **formatter** is like a robot that goes through the whole room and organises everything in the exact same way, every time.
 
 In programming, a formatter takes your code and rewrites it so it follows consistent style rules. The code does the exact same thing as before -- the formatter only changes how it *looks*, not how it *works*.
 
@@ -119,11 +124,11 @@ The formatter works in three steps:
 
 This approach is called **AST-based formatting**. Well-known formatters such as Go's `gofmt` and Rust's `rustfmt` also rebuild code from a syntax tree. Because the formatter rebuilds the code from the AST, the output is always canonical -- formatting the same code twice always produces the same result.
 
-### Parenthesization
+### Parenthesisation
 
 One tricky part is knowing when to add parentheses. The AST doesn't store parentheses -- it stores the expression tree structure. So `(1 + 2) * 3` becomes a multiply node with an add node as its left child.
 
-The formatter uses a **precedence table** (the same one the parser uses!) to decide: if a child expression has lower precedence than its parent, wrap it in parentheses. So the add child (`+`, precedence 9) inside a multiply parent (`*`, precedence 10) gets parenthesized because 9 < 10.
+The formatter uses a **precedence table** (the same one the parser uses!) to decide: if a child expression has lower precedence than its parent, wrap it in parentheses. So the add child (`+`, precedence 9) inside a multiply parent (`*`, precedence 10) gets parenthesised because 9 < 10.
 
 ### String Escaping
 
@@ -143,3 +148,7 @@ We check this two ways:
 - **A safety net in `pebble fmt`.** Because `pebble fmt` overwrites your file, it parses the tidied code *before* saving. If that ever failed, it refuses to write and leaves your original file untouched.
 
 These checks once caught a real bug: the formatter wrote struct fields one per line, but the parser didn't allow a line break after the comma, so `struct Point { x, y }` became code Pebble couldn't read.
+
+## What's Next
+
+The [Linter](linter.md) points out code that runs but is probably a mistake.

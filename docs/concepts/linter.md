@@ -1,3 +1,8 @@
+---
+title: "The linter: spotting probable mistakes"
+description: "How Pebble's linter warns about code that runs but is probably a mistake, such as unused variables and unreachable code."
+---
+
 # Linter
 
 ## What Is a Linter?
@@ -53,7 +58,7 @@ print(y)         # y is used, no warning
 Consistent naming makes code much easier to read. Pebble follows a common convention:
 
 - **Variables and functions**: `snake_case` (lowercase with underscores)
-- **Classes, structs, and enums**: `PascalCase` (each word capitalized)
+- **Classes, structs, and enums**: `PascalCase` (each word capitalised)
 
 ```pebble
 let myVariable = 1      # W002: Variable 'myVariable' should use snake_case
@@ -133,3 +138,7 @@ Real-world linters like ESLint (JavaScript), Clippy (Rust), and Pylint (Python) 
 - **Annoyance factor** -- Will programmers find this rule helpful or just noisy?
 
 That's why our W001 rule doesn't warn about unused function parameters -- that would be annoying because unused parameters are extremely common and usually intentional. The `_` prefix convention gives programmers a way to say "I know this is unused" without triggering a warning.
+
+## What's Next
+
+That's the last concept page. Go back to the [home page](../index.md) to pick another topic, or read [Property Testing](../property-testing.md) to see how Pebble is tested with thousands of random programs.
