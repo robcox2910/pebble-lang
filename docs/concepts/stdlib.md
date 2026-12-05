@@ -555,14 +555,14 @@ from "math" import sqrt, pi
 let radius = 5
 let area = pi * radius * radius
 print(area)         # prints: 78.53981633974483
-print(sqrt(area))   # prints: 8.862269254527579
+print(sqrt(area))   # prints: 8.86226925452758
 ```
 
 Names you didn't import are not available:
 
 ```pebble
 from "math" import sqrt
-print(cos(0))   # Error: 'cos' is not defined
+print(cos(0))   # Error: Undeclared function 'cos'
 ```
 
 ### Error Cases
@@ -579,7 +579,7 @@ from "math" import tangent
 # Wrong argument count
 import "math"
 sqrt(1, 2)
-# Error: Function 'sqrt' expects 1 argument but got 2
+# Error: Function 'sqrt' expects 1 argument, got 2
 ```
 
 ### How Importable Modules Work Under the Hood

@@ -156,7 +156,7 @@ class BinaryOp:
 
 @dataclass(frozen=True)
 class FunctionCall:
-    """A function call like ``print(x)`` or ``add(1, 2)``."""
+    """A function call like ``add(1, 2)`` or ``range(10)``."""
 
     name: str
     arguments: list[Expression]

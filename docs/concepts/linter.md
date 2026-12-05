@@ -56,9 +56,9 @@ Consistent naming makes code much easier to read. Pebble follows a common conven
 - **Classes, structs, and enums**: `PascalCase` (each word capitalized)
 
 ```pebble
-let myVariable = 1      # W002: should be my_variable
-fn doSomething() { }    # W002: should be do_something
-class my_class { }      # W002: should be MyClass
+let myVariable = 1      # W002: Variable 'myVariable' should use snake_case
+fn doSomething() { }    # W002: Function 'doSomething' should use snake_case
+class my_class { }      # W002: Type 'my_class' should use PascalCase
 ```
 
 **Exceptions**:

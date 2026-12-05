@@ -195,12 +195,12 @@ Compiles to:
 1   JUMP_IF_FALSE 5     # skip to inner if
 2   LOAD_CONST 1        # 1
 3   PRINT
-4   JUMP 11             # skip past everything
+4   JUMP 12             # skip past everything
 5   LOAD_CONST 2        # false
 6   JUMP_IF_FALSE 10    # skip to else
 7   LOAD_CONST 3        # 2
 8   PRINT
-9   JUMP 11             # skip past else
+9   JUMP 12             # skip past else
 10  LOAD_CONST 4        # 3
 11  PRINT
 12  HALT

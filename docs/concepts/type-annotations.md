@@ -296,7 +296,9 @@ fn distance(p: Point) -> Float {
 }
 ```
 
-A struct can even reference itself in its field types:
+A struct that holds another value of its own kind (like a chain of nodes)
+needs that field left untyped. A field typed `Node` inside `Node` would
+need a `Node` to build a `Node`, and `null` doesn't count as a `Node`:
 
 ```pebble
 struct Node {
@@ -336,8 +338,8 @@ fn calculate(a: Float, b: Float, op: String) -> Float {
         case "-" { return a - b }
         case "*" { return a * b }
         case "/" { return a / b }
+        case _ { return 0.0 }
     }
-    return 0.0
 }
 
 print(calculate(10.0, 3.0, "+"))   # 13.0

@@ -103,7 +103,7 @@ two snippets do the same thing:
 
 ```pebble
 let result = []
-for x in range(5) {
+for x in range(6) {
     if x > 2 {
         result.push(x * x)
     }
@@ -114,7 +114,7 @@ print(result)   # prints: [9, 16, 25]
 **Comprehension:**
 
 ```pebble
-let result = [x * x for x in range(5) if x > 2]
+let result = [x * x for x in range(6) if x > 2]
 print(result)   # prints: [9, 16, 25]
 ```
 

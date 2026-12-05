@@ -52,7 +52,7 @@ nodes:
 | `Identifier` | `score` | A variable name |
 | `UnaryOp` | `-x`, `not flag` | An operator and one operand |
 | `BinaryOp` | `a + b` | Left operand, operator, right operand |
-| `FunctionCall` | `print(x)` | Function name and argument list |
+| `FunctionCall` | `add(1, 2)` | Function name and argument list |
 | `StringInterpolation` | `"hi {name}"` | Text parts mixed with expressions |
 | `ArrayLiteral` | `[1, 2, 3]` | A list of element expressions |
 | `DictLiteral` | `{"a": 1}` | A list of key-value pair expressions |
@@ -65,7 +65,7 @@ nodes:
 | `ListComprehension` | `[x * 2 for x in xs]` | Expression, variable, iterable, optional filter |
 | `NullLiteral` | `null` | The null value |
 | `SuperMethodCall` | `super.greet()` | A call to a parent class method |
-| `YieldStatement` | `yield value` | Yield a value from a generator |
+| `AwaitExpression` | `await task()` | Wait for an async call to finish |
 
 ### Statement Nodes (do something)
 
@@ -78,7 +78,9 @@ nodes:
 | `WhileLoop` | `while cond { }` | Condition and loop body |
 | `ForLoop` | `for i in range(10) { }` | Variable, iterable, loop body |
 | `FunctionDef` | `fn add(a: Int, b: Int) -> Int { }` | Name, parameters (with optional types), body, return type |
+| `AsyncFunctionDef` | `async fn fetch() { }` | Like `FunctionDef`, for an async function |
 | `ReturnStatement` | `return 42` | The value to return (or nothing) |
+| `YieldStatement` | `yield value` | Yield a value from a generator |
 | `IndexAssignment` | `xs[0] = 42` | Target, index, and new value |
 | `BreakStatement` | `break` | Exit the nearest loop |
 | `ContinueStatement` | `continue` | Skip to the next loop iteration |
@@ -87,9 +89,9 @@ nodes:
 | `FromImportStatement` | `from "utils.pbl" import add` | The path and the names to import |
 | `StructDef` | `struct Point { x, y }` | The name and list of fields |
 | `ConstAssignment` | `const PI = 3` | Like Assignment, but immutable |
-| `UnpackAssignment` | `let [a, b] = [1, 2]` | Destructure a list into variables |
-| `UnpackConstAssignment` | `const [a, b] = [1, 2]` | Destructure into immutable variables |
-| `UnpackReassignment` | `[a, b] = [3, 4]` | Destructure into existing variables |
+| `UnpackAssignment` | `let a, b = [1, 2]` | Destructure a list into variables |
+| `UnpackConstAssignment` | `const a, b = [1, 2]` | Destructure into immutable variables |
+| `UnpackReassignment` | `a, b = [3, 4]` | Destructure into existing variables |
 | `FieldAssignment` | `p.x = 10` | Set a field on a struct or class instance |
 | `TryCatch` | `try { } catch e { }` | Try body, catch variable, catch body, optional finally body |
 | `ThrowStatement` | `throw "oops"` | Raise an error with a value |

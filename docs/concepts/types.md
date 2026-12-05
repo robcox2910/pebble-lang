@@ -192,7 +192,7 @@ Pebble does **not** automatically convert between unrelated types. If you
 try to add a number and a string, you get an error:
 
 ```pebble
-print(1 + "hello")   # Error: Cannot add int and str
+print(1 + "hello")   # Error: Unsupported operand types for +: Int and String
 ```
 
 To convert explicitly, use `str()`, `int()`, or `float()`:

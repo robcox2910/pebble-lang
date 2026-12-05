@@ -82,7 +82,7 @@ know how it works, you understand it on a completely different level.
 | **Lexer** | Postal worker sorting letters | Break text into tokens |
 | **Tokens** | Sorted Lego bricks | The pieces the parser works with |
 | **Parser** | Building with Lego | Arrange tokens into a tree |
-| **AST** | The assembled Lego model | A tree showing how code is structured |
+| **AST** (Abstract Syntax Tree) | The assembled Lego model | A tree showing how code is structured |
 | **Analyzer** | Teacher proofreading | Check for mistakes |
 | **Type Checker** | Label inspector | Verify values match their types |
 | **Compiler** | Recipe writer | Translate the tree into step-by-step bytecode |
@@ -91,11 +91,35 @@ know how it works, you understand it on a completely different level.
 
 ## Install
 
+Pebble needs Python 3.14 or newer. Type this in a terminal:
+
 ```bash
 pip install fromscratch-pebble
 ```
 
 Or get the whole series at once with `pip install fromscratch-pystack`. To read the code or run the tests, clone it from [GitHub](https://github.com/robcox2910/pebble-lang).
+
+## Run Your First Program
+
+Save the example above in a file called `hello.pbl`, then run it:
+
+```bash
+pebble hello.pbl
+```
+
+It prints:
+
+```
+Hello, world!
+0
+1
+2
+3
+4
+```
+
+Type `pebble` on its own to start the [REPL](concepts/repl.md), where you
+can type Pebble one line at a time and see the answer straight away.
 
 ## Let's Start!
 
@@ -104,5 +128,7 @@ Want to build one yourself first? The
 your own, with a lexer, a parser that knows `*` comes before `+`, an
 evaluator, variables and `print`, in plain Python.
 
-Head to [Lexer](concepts/lexer.md) to see how source code gets
-broken into tokens -- the first step on the assembly line.
+Or start with the concept pages, in the order of the menu. The first
+is [Tokens](concepts/tokens.md), the small labelled pieces a program is
+cut into. Then [Lexer](concepts/lexer.md) shows how the cutting is done --
+the first step on the assembly line.

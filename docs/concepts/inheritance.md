@@ -280,8 +280,8 @@ class Dog extends Animal {
 # Using super outside a child class
 class Standalone {
     fn go(self) {
-        super.go()              # Error: 'super' can only be used
-    }                           # inside a child class
+        super.go()              # Error: 'super' used in class
+    }                           # 'Standalone' which has no parent
 }
 
 # Calling a method the parent doesn't have

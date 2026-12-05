@@ -159,7 +159,8 @@ compiler can point to the exact spot in your code and say "the problem is
 
 ## Example
 
-Given this Pebble code:
+Given this Pebble code, saved in a file (so the line ends with a newline
+character, `\n`, like every line in a file does):
 
 ```
 let x = 42
@@ -174,9 +175,11 @@ The lexer produces these tokens:
 | `EQUAL` | `=` | 1 | 7 |
 | `INTEGER` | `42` | 1 | 9 |
 | `NEWLINE` | `\n` | 1 | 11 |
-| `EOF` | | 1 | 12 |
+| `EOF` | | 2 | 1 |
 
 Notice how the raw text `let x = 42` has been broken into six clearly labelled
-pieces. Each one knows exactly what it is and where it came from. The parser
-(which we'll meet next) can now work with these tidy, sorted bricks instead of
+pieces. The `EOF` token sits at the start of line 2, just after the newline.
+(If the text has no newline at the end, there is no `NEWLINE` token: the
+`INTEGER` is followed straight away by `EOF` at line 1, column 11.) Each one knows exactly what it is and where it came from. The parser
+(which we'll meet soon) can now work with these tidy, sorted bricks instead of
 raw characters.

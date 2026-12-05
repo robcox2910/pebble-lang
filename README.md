@@ -39,7 +39,7 @@ while count < 5 {
 ## Pipeline
 
 ```
-Source -> Lexer -> Parser -> Analyzer -> Module Resolver -> Type Checker -> Compiler -> Optimizer -> VM
+Source -> Lexer -> Parser -> Module Resolver -> Analyzer -> Type Checker -> Compiler -> Optimizer -> VM
 ```
 
 See the [documentation](https://robcox2910.github.io/pebble-lang/) for a

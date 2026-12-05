@@ -167,8 +167,8 @@ module functions and constants.
    cannot import `a.pbl` (directly or through a chain). Pebble
    detects this and reports an error.
 
-3. **No `export` keyword.** Every top-level `fn` and `struct` is
-   automatically available to importers.
+3. **No `export` keyword.** Every top-level `fn`, `struct`, `class` and
+   `enum` is automatically available to importers.
 
 4. **Imported names go into your scope.** There are no namespaces
    or prefixes -- `add` from `math.pbl` is just called `add`.
