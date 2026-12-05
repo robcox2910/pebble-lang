@@ -253,7 +253,6 @@ class SemanticAnalyzer:
         self._cell_vars: dict[str, set[str]] = {}
         self._free_vars: dict[str, set[str]] = {}
         self._global_vars: dict[str, set[str]] = {}
-        self._top_level_variables: set[str] = set()
         self._class_methods: dict[str, dict[str, int]] = {}
         self._class_parents: dict[str, str] = {}
         self._class_fields: dict[str, list[str]] = {}
@@ -282,16 +281,6 @@ class SemanticAnalyzer:
         ``LOAD_GLOBAL`` and ``STORE_GLOBAL`` for them.
         """
         return self._global_vars
-
-    @property
-    def top_level_variables(self) -> set[str]:
-        """Return the storage names of variables declared by top-level code.
-
-        These are the ``let`` and ``const`` variables (and loop, ``catch``
-        and ``case`` variables) that belong to no function. Functions,
-        structs and imported constants are not included.
-        """
-        return self._top_level_variables
 
     @property
     def class_methods(self) -> dict[str, dict[str, int]]:
@@ -358,10 +347,7 @@ class SemanticAnalyzer:
         if parent is not None and self._needs_own_storage(scope, parent, name):
             self._block_variable_count += 1
             scope.storage[name] = storage_name(name, self._block_variable_count)
-        storage = scope.storage.get(name, name)
-        if scope.owning_function is None:
-            self._top_level_variables.add(storage)
-        return storage
+        return scope.storage.get(name, name)
 
     def _needs_own_storage(self, scope: Scope, parent: Scope, name: str) -> bool:
         """Return True if a new variable *name* in *scope* must not share an outer slot.
@@ -1153,6 +1139,21 @@ class SemanticAnalyzer:
     def register_imported_constant(self, name: str, location: SourceLocation) -> None:
         """Register an imported constant (stdlib value) in the global scope."""
         self._scope.declare_variable(name, location)
+
+    def register_imported_variable(
+        self, name: str, location: SourceLocation, *, constant: bool
+    ) -> None:
+        """Register a top-level variable imported from a ``.pbl`` module.
+
+        A ``const`` stays constant in the importer. Like an imported
+        function, importing the same name again (say, on a later REPL
+        line) simply replaces it.
+        """
+        self._scope.variables[name] = location
+        if constant:
+            self._scope.constants.add(name)
+        else:
+            self._scope.constants.discard(name)
 
     def register_imported_struct(
         self, name: str, field_count: int, location: SourceLocation

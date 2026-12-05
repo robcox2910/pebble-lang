@@ -123,8 +123,30 @@ class OpCode(StrEnum):
     # -- Type checking --------------------------------------------------------
     CHECK_TYPE = "CHECK_TYPE"
 
+    # -- Modules --------------------------------------------------------------
+    # Set up an imported file (run its top-level code) the first time.
+    IMPORT_MODULE = "IMPORT_MODULE"
+    # Push one of an imported file's top-level variables.
+    LOAD_MODULE_VARIABLE = "LOAD_MODULE_VARIABLE"
+
     # -- Program --------------------------------------------------------------
     HALT = "HALT"
+
+
+def module_variable_operand(module: str, name: str) -> str:
+    """Return the operand of a ``LOAD_MODULE_VARIABLE`` for *name* in *module*.
+
+    It reads like ``/path/to/lib.pbl:rate``. A variable's name never has a
+    colon in it, so :func:`split_module_variable_operand` can always find
+    where the path stops, even on Windows, where paths can contain one.
+    """
+    return f"{module}:{name}"
+
+
+def split_module_variable_operand(operand: str) -> tuple[str, str]:
+    """Return the ``(module, name)`` pair that :func:`module_variable_operand` joined."""
+    module, _, name = operand.rpartition(":")
+    return module, name
 
 
 @dataclass(frozen=True)
@@ -200,12 +222,33 @@ class CodeObject:
 
 
 @dataclass(frozen=True)
+class ModuleImport:
+    """What one ``import`` of a ``.pbl`` file needs to do when it runs.
+
+    The resolver works this out for each import statement and the
+    compiler turns it into instructions.
+
+    Attributes:
+        module: The imported file's path (the ``module`` of its code).
+        variables: The file's top-level variables to copy into the
+            importer, in order.
+
+    """
+
+    module: str
+    variables: tuple[str, ...] = ()
+
+
+@dataclass(frozen=True)
 class CompiledProgram:
     """Final compiler output: a main code object plus per-function code objects.
 
     Attributes:
         main: The top-level instruction sequence.
         functions: Map of function name to its ``CodeObject``.
+        modules: The top-level code of every imported file, by the file's
+            path, run by ``IMPORT_MODULE`` the first time the file is
+            imported.
 
     """
 
@@ -216,3 +259,4 @@ class CompiledProgram:
     class_methods: dict[str, list[str]] = field(default_factory=lambda: {})
     enums: dict[str, list[str]] = field(default_factory=lambda: {})
     class_parents: dict[str, str] = field(default_factory=lambda: {})
+    modules: dict[str, CodeObject] = field(default_factory=lambda: {})

@@ -112,7 +112,7 @@ def run_source_with_imports(source: str, *, base_dir: Path) -> str:
         global_vars=analyzer.global_vars,
         enums=analyzer.enums,
         class_parents=analyzer.class_parents,
-    ).compile(analyzed)
+    ).compile(analyzed, imports=resolver.import_plans)
     all_functions = {**resolver.merged_functions, **compiled.functions}
     all_structs = {**resolver.merged_structs, **compiled.structs}
     all_struct_field_types = {
@@ -133,6 +133,7 @@ def run_source_with_imports(source: str, *, base_dir: Path) -> str:
         class_methods=all_class_methods,
         enums=all_enums,
         class_parents=all_class_parents,
+        modules=resolver.merged_modules,
     )
     buf = StringIO()
     VirtualMachine(output=buf).run(full_program)
@@ -160,7 +161,7 @@ def run_source_with_stdlib(
         enums=analyzer.enums,
         class_parents=analyzer.class_parents,
         variable_arity_functions=resolver.variable_arity_functions,
-    ).compile(analyzed)
+    ).compile(analyzed, imports=resolver.import_plans)
     all_functions = {**resolver.merged_functions, **compiled.functions}
     all_structs = {**resolver.merged_structs, **compiled.structs}
     all_struct_field_types = {
@@ -181,6 +182,7 @@ def run_source_with_stdlib(
         class_methods=all_class_methods,
         enums=all_enums,
         class_parents=all_class_parents,
+        modules=resolver.merged_modules,
     )
     buf = StringIO()
     vm = VirtualMachine(output=buf, input_stream=input_stream)

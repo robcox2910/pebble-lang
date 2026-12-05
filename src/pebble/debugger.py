@@ -73,12 +73,16 @@ class Debugger:
         self,
         instruction: Instruction,
         ip: int,  # noqa: ARG002
-        code: CodeObject,  # noqa: ARG002
+        code: CodeObject,
         stack: list[Value],
         frames: list[Frame],
     ) -> DebugAction:
-        """Pause when a step/breakpoint triggers; prompt for commands."""
-        if not self._should_stop(instruction):
+        """Pause when a step/breakpoint triggers; prompt for commands.
+
+        Code from an imported file runs without pausing: the debugger
+        only has your own file's source to show.
+        """
+        if code.module or not self._should_stop(instruction):
             return DebugAction.CONTINUE
 
         self._show_location(instruction)

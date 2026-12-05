@@ -13,7 +13,7 @@ import pytest
 
 import pebble
 from pebble.bytecode import OpCode
-from pebble.errors import PebbleImportError, PebbleRuntimeError, SemanticError
+from pebble.errors import PebbleRuntimeError, SemanticError
 from pebble.repl import Repl
 from tests.conftest import compile_source, debug_run_source, run_source
 
@@ -311,12 +311,11 @@ class TestModuleGlobals:
         source = 'import "lib.pbl"\nprint(twice(4))'
         assert pebble.run_source(source, base_dir=tmp_path) == "8\n"
 
-    def test_module_variable_used_by_function_is_import_error(self, tmp_path: Path) -> None:
-        """A module's top-level code doesn't run, so a function needing its variable is refused."""
+    def test_module_function_uses_its_own_variable(self, tmp_path: Path) -> None:
+        """A module's top-level code runs at the import, so its function can use its variable."""
         (tmp_path / "lib.pbl").write_text("let rate = 2\nfn cost(n) { return n * rate }\n")
         source = 'import "lib.pbl"\nprint(cost(3))'
-        with pytest.raises(PebbleImportError, match="rate"):
-            pebble.run_source(source, base_dir=tmp_path)
+        assert pebble.run_source(source, base_dir=tmp_path) == "6\n"
 
     def test_module_function_runs_in_its_own_file(self, tmp_path: Path) -> None:
         """The same file run as the main program can use its variable."""

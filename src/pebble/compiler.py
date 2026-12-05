@@ -8,6 +8,7 @@ The semantic analyzer is assumed to have already validated the program, so the
 compiler does not duplicate error checking.
 """
 
+from collections.abc import Mapping
 from dataclasses import dataclass, field
 
 from pebble.ast_nodes import (
@@ -71,7 +72,14 @@ from pebble.ast_nodes import (
     else_if_chain,
 )
 from pebble.builtins import METHOD_ARITIES, METHOD_NONE, SLICE_NONE
-from pebble.bytecode import CodeObject, CompiledProgram, Instruction, OpCode
+from pebble.bytecode import (
+    CodeObject,
+    CompiledProgram,
+    Instruction,
+    ModuleImport,
+    OpCode,
+    module_variable_operand,
+)
 from pebble.tokens import SourceLocation
 
 # -- Operator mapping ---------------------------------------------------------
@@ -216,6 +224,7 @@ class Compiler:
         self._variable_arity_functions: dict[str, int] = (
             dict(variable_arity_functions) if variable_arity_functions else {}
         )
+        self._imports: dict[SourceLocation, ModuleImport] = {}
 
     def _is_cell_var(self, name: str) -> bool:
         """Return True if *name* is a cell or free variable of the current function."""
@@ -232,8 +241,20 @@ class Compiler:
 
     # -- Public API -----------------------------------------------------------
 
-    def compile(self, program: Program) -> CompiledProgram:
-        """Compile *program* and return a :class:`CompiledProgram`."""
+    def compile(
+        self,
+        program: Program,
+        *,
+        imports: Mapping[SourceLocation, ModuleImport] | None = None,
+    ) -> CompiledProgram:
+        """Compile *program* and return a :class:`CompiledProgram`.
+
+        *imports* says what each of the program's ``.pbl`` import
+        statements does, by the statement's location (the resolver's
+        :attr:`~pebble.resolver.ModuleResolver.import_plans`). Without
+        it, an import of a ``.pbl`` file compiles to nothing.
+        """
+        self._imports = dict(imports) if imports else {}
         for stmt in program.statements:
             self._compile_statement(stmt)
         self._emit(OpCode.HALT)
@@ -376,13 +397,29 @@ class Compiler:
             case EnumDef():
                 self._compile_enum_def(stmt)
             case ImportStatement() | FromImportStatement():
-                pass  # Resolved at compile time by ModuleResolver
+                self._compile_import(stmt)
             case _:
                 # Expression statement (e.g. bare function call)
                 self._compile_expression(stmt)  # type: ignore[arg-type]
                 self._emit(OpCode.POP)
 
     # -- Statement compilers --------------------------------------------------
+
+    def _compile_import(self, stmt: ImportStatement | FromImportStatement) -> None:
+        """Compile an import of a ``.pbl`` file: set the file up, then copy its variables.
+
+        Everything else about an import (its functions, structs and the
+        built-in modules) was settled by the resolver, so a built-in
+        module like ``math`` compiles to nothing.
+        """
+        plan = self._imports.get(stmt.location)
+        if plan is None:
+            return
+        self._emit(OpCode.IMPORT_MODULE, plan.module, location=stmt.location)
+        for name in plan.variables:
+            operand = module_variable_operand(plan.module, name)
+            self._emit(OpCode.LOAD_MODULE_VARIABLE, operand, location=stmt.location)
+            self._emit_store(name, location=stmt.location)
 
     def _compile_assignment(self, node: Assignment) -> None:
         """Compile ``let name[: Type] = value``."""

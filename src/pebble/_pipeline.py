@@ -117,7 +117,7 @@ def compile_program(source: str, *, modules: Mapping[str, StdlibModule], base_di
         class_methods=resolver.merged_class_methods,
         functions=resolver.merged_functions,
         variable_arity_functions=resolver.variable_arity_functions,
-    ).compile(analyzed)
+    ).compile(analyzed, imports=resolver.import_plans)
     compiled = optimize(compiled)
     full_program = CompiledProgram(
         main=compiled.main,
@@ -130,6 +130,7 @@ def compile_program(source: str, *, modules: Mapping[str, StdlibModule], base_di
         class_methods={**resolver.merged_class_methods, **compiled.class_methods},
         enums={**resolver.merged_enums, **compiled.enums},
         class_parents={**resolver.merged_class_parents, **compiled.class_parents},
+        modules=resolver.merged_modules,
     )
     return Program(
         full_program,

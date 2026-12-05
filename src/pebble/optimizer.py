@@ -163,6 +163,9 @@ def optimize(program: CompiledProgram) -> CompiledProgram:
     optimized_functions = {
         name: _optimize_code_object(code) for name, code in program.functions.items()
     }
+    optimized_modules = {
+        path: _optimize_code_object(code) for path, code in program.modules.items()
+    }
     return CompiledProgram(
         main=optimized_main,
         functions=optimized_functions,
@@ -171,6 +174,7 @@ def optimize(program: CompiledProgram) -> CompiledProgram:
         class_methods=program.class_methods,
         enums=program.enums,
         class_parents=program.class_parents,
+        modules=optimized_modules,
     )
 
 

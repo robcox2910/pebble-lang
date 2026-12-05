@@ -97,6 +97,41 @@ Error: Division by zero at line 2, column 13
 Each line in the trace is one "breadcrumb" -- one function call that
 led to the next, all the way down to the error.
 
+## Errors in Imported Files
+
+When the trail leads into a [module](modules.md) you imported, the line
+numbers belong to *that* file, so the trace names it. Lines with no file
+name are in your own program:
+
+```pebble
+# tools.pbl
+fn divide(a, b) {
+  return a / b
+}
+
+fn split_bill() {
+  return divide(30, 0)
+}
+```
+
+```pebble
+import "tools.pbl"
+
+split_bill()
+```
+
+```
+Traceback (most recent call last):
+  line 3, in <main>
+  tools.pbl, line 6, in split_bill
+Error: Division by zero at line 2, column 12 in tools.pbl
+```
+
+Your program called `split_bill()` on its line 3; `split_bill` called
+`divide` on line 6 of `tools.pbl`; and the division went wrong on line 2
+of `tools.pbl`. A mistake in a module's own top-level code shows up as
+`in <module>`, because that code runs when the module is first imported.
+
 ## Try/Catch and Stack Traces
 
 When you catch an error with `try/catch`, the stack trace doesn't
@@ -169,6 +204,8 @@ graph TD
 | Stack trace | The chain of function calls that led to an error |
 | Frame | One "breadcrumb" -- a function call with its line number |
 | `<main>` | The top-level program (not inside any function) |
+| `<module>` | An imported file's top-level code, run when it is first imported |
+| `tools.pbl, line 6` | A line in an imported file rather than your own |
 | Traceback | Pebble's name for the stack trace in the error output |
 | `bt` command | Debugger command to see the call stack while running |
 

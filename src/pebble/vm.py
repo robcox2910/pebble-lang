@@ -13,6 +13,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from enum import StrEnum
 from heapq import heappop, heappush
+from pathlib import PurePath
 from typing import ClassVar, Never, Protocol, TextIO, cast
 
 from pebble.ast_nodes import TypeAnnotation
@@ -39,7 +40,13 @@ from pebble.builtins import (
     int_multiply,
     int_power,
 )
-from pebble.bytecode import CodeObject, CompiledProgram, Instruction, OpCode
+from pebble.bytecode import (
+    CodeObject,
+    CompiledProgram,
+    Instruction,
+    OpCode,
+    split_module_variable_operand,
+)
 from pebble.errors import PebbleRuntimeError, TraceEntry
 from pebble.stdlib import StdlibHandler
 
@@ -174,6 +181,29 @@ class Frame:
     coroutine: CoroutineObject | None = None
 
 
+@dataclass
+class ModuleState:
+    """The imported ``.pbl`` files a run has set up, and their top-level variables.
+
+    A file's top-level code runs the first time it is imported; after
+    that, every import of it shares the same variables. The REPL keeps
+    one of these between lines so a module is set up only once.
+
+    Attributes:
+        variables: Each module's top-level variables, by the module's path.
+        ready: The modules whose top-level code has finished running.
+
+    """
+
+    variables: dict[str, dict[str, Value]] = field(default_factory=lambda: {})
+    ready: set[str] = field(default_factory=lambda: set[str]())
+
+
+def module_display_name(module: str) -> str:
+    """Return the file name to show for *module* (a path), or ``""`` for the main program."""
+    return PurePath(module).name if module else ""
+
+
 class VirtualMachine:
     """Execute a :class:`CompiledProgram` on a stack-based VM.
 
@@ -205,7 +235,8 @@ class VirtualMachine:
         self._stdlib_handlers: dict[str, tuple[int | tuple[int, ...], StdlibHandler]] = {}
         self._globals: dict[str, Value] = {}
         self._main_variables: dict[str, Value] = {}
-        self._module_globals: dict[str, dict[str, Value]] = {}
+        self._modules: dict[str, CodeObject] = {}
+        self._module_state = ModuleState()
         self._event_loop_ready: deque[CoroutineObject] = deque()
         self._event_loop_sleeping: list[tuple[int, int, CoroutineObject]] = []
         self._event_loop_tick: int = 0
@@ -234,19 +265,14 @@ class VirtualMachine:
         self._stdlib_handlers = dict(stdlib_handlers) if stdlib_handlers else {}
         self._globals = dict(stdlib_constants) if stdlib_constants else {}
         self._main_variables = dict(self._globals)
-        self._module_globals = {}
+        self._modules = dict(program.modules)
+        self._module_state = ModuleState()
         self._frames = [Frame(code=program.main, variables=self._main_variables)]
         self._exception_handlers = []
         try:
             self._execute()
         except _PebbleThrowError as exc:
-            line, column = self._throw_location()
-            raise PebbleRuntimeError(
-                _show(exc.value),
-                line=line,
-                column=column,
-                traceback=self._build_traceback(),
-            ) from None
+            self._raise_uncaught(exc)
 
     def run_repl(
         self,
@@ -256,10 +282,13 @@ class VirtualMachine:
         stdlib_handlers: dict[str, tuple[int | tuple[int, ...], StdlibHandler]] | None = None,
         stdlib_constants: dict[str, Value] | None = None,
         debug_hook: DebugHook | None = None,
+        module_state: ModuleState | None = None,
     ) -> dict[str, Value]:
         """Execute *program* with initial *variables*, return updated state.
 
-        Used by the REPL to carry variable bindings across inputs.
+        Used by the REPL to carry variable bindings across inputs. Pass
+        the same *module_state* each time so an imported module is set
+        up once and keeps its variables between inputs.
         """
         self._debug_hook = debug_hook
         self._functions = dict(program.functions)
@@ -271,22 +300,32 @@ class VirtualMachine:
         self._stdlib_handlers = dict(stdlib_handlers) if stdlib_handlers else {}
         self._globals = dict(stdlib_constants) if stdlib_constants else {}
         self._main_variables = {**self._globals, **variables}
-        self._module_globals = {}
+        self._modules = dict(program.modules)
+        self._module_state = module_state if module_state is not None else ModuleState()
         self._frames = [Frame(code=program.main, variables=self._main_variables)]
         self._exception_handlers = []
         try:
             self._execute()
         except _PebbleThrowError as exc:
-            line, column = self._throw_location()
-            raise PebbleRuntimeError(
-                _show(exc.value),
-                line=line,
-                column=column,
-                traceback=self._build_traceback(),
-            ) from None
+            self._raise_uncaught(exc)
         return dict(self._frames[-1].variables)
 
     # -- Error helper ---------------------------------------------------------
+
+    def _raise_uncaught(self, exc: _PebbleThrowError) -> Never:
+        """Turn a ``throw`` that nothing caught into a :class:`PebbleRuntimeError`."""
+        line, column = self._throw_location()
+        raise PebbleRuntimeError(
+            _show(exc.value),
+            line=line,
+            column=column,
+            traceback=self._build_traceback(),
+            module=self._current_module(),
+        ) from None
+
+    def _current_module(self) -> str:
+        """Return the file name of the module running now, or ``""`` for the main program."""
+        return module_display_name(self._frames[-1].code.module) if self._frames else ""
 
     def _throw_location(self) -> tuple[int, int]:
         """Return ``(line, column)`` from the current instruction, or ``(0, 0)``."""
@@ -316,7 +355,8 @@ class VirtualMachine:
                 if call_instr.location:
                     line = call_instr.location.line
                     column = call_instr.location.column
-            entries.append(TraceEntry(frame.code.name, line, column))
+            module = module_display_name(frame.code.module)
+            entries.append(TraceEntry(frame.code.name, line, column, module))
         return entries
 
     def _runtime_error(self, msg: str) -> Never:
@@ -330,6 +370,7 @@ class VirtualMachine:
             line=line,
             column=column,
             traceback=self._build_traceback(),
+            module=self._current_module(),
         )
 
     # -- Execution loop -------------------------------------------------------
@@ -367,7 +408,12 @@ class VirtualMachine:
                     return
 
             if instruction.opcode is OpCode.HALT:
-                return
+                if len(self._frames) == 1:
+                    return
+                # Only an imported module's top-level code stops with HALT
+                # on top of another frame: it has finished setting up.
+                self._finish_module()
+                continue
 
             try:
                 self._dispatch(instruction, frame)
@@ -393,6 +439,11 @@ class VirtualMachine:
                 | OpCode.STORE_CELL
             ):
                 self._exec_variables(instruction, frame)
+            # Modules
+            case OpCode.IMPORT_MODULE:
+                self._start_module(_str_operand(instruction))
+            case OpCode.LOAD_MODULE_VARIABLE:
+                self._load_module_variable(_str_operand(instruction))
             # Arithmetic (pure forwarding → inlined)
             case OpCode.ADD:
                 self._exec_add()
@@ -542,15 +593,39 @@ class VirtualMachine:
 
         Functions from the program being run share its top-level
         variables (the main frame's). A function from an imported module
-        gets that module's own table instead, which holds the imported
-        stdlib constants: a module's top-level code never runs, so it has
-        no variables of its own, and it must never see the importer's.
+        gets that module's own table instead: the variables its top-level
+        code made when it was imported, plus the stdlib constants. It
+        never sees the importer's.
         """
         if not code.module:
             return self._main_variables
-        if code.module not in self._module_globals:
-            self._module_globals[code.module] = dict(self._globals)
-        return self._module_globals[code.module]
+        tables = self._module_state.variables
+        if code.module not in tables:
+            tables[code.module] = dict(self._globals)
+        return tables[code.module]
+
+    def _start_module(self, module: str) -> None:
+        """Run *module*'s top-level code, unless it has already been set up.
+
+        The module's code runs in a frame of its own whose variables are
+        the module's table (never the importer's). Its ``HALT`` hands
+        control back to the importer (see :meth:`_finish_module`).
+        """
+        if module in self._module_state.ready:
+            return
+        variables = dict(self._globals)
+        self._module_state.variables[module] = variables
+        self._frames.append(Frame(code=self._modules[module], variables=variables))
+
+    def _load_module_variable(self, operand: str) -> None:
+        """Push the module variable that *operand* names, for the importer to keep."""
+        module, name = split_module_variable_operand(operand)
+        self._stack.append(self._module_state.variables[module][name])
+
+    def _finish_module(self) -> None:
+        """Mark the module whose top-level code just finished as set up, and leave it."""
+        frame = self._frames.pop()
+        self._module_state.ready.add(frame.code.module)
 
     # -- Dunder dispatch helpers ------------------------------------------------
 
