@@ -12,10 +12,11 @@ your variables hold, and decide when to move forward.
 
 ## Starting the Debugger
 
-Add the `--debug` flag when running a Pebble file:
+Add the `--debug` flag when running a Pebble file. Here `hello.pbl` is a
+small program whose first line is `let name = "World"`:
 
 ```
-$ pebble --debug examples/hello.pbl
+$ pebble --debug hello.pbl
   1: let name = "World"
 (pdb)
 ```
@@ -96,7 +97,8 @@ $ pebble --debug add.pbl
   1: let x = 3
        STORE_NAME x
 (pdb) n
-       HALT
+  2: let y = 7
+       LOAD_CONST 1
 ```
 
 In instruction mode you see the opcode name (like `STORE_NAME x`) below the

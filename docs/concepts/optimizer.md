@@ -62,7 +62,8 @@ The optimizer folds all the operations it can compute safely:
 
 ### Cascading Folds
 
-Longer expressions get folded in multiple rounds. Take `1 + 2 + 3`:
+Longer expressions get folded in multiple rounds. Take `1 + 2 + 3`
+(here each `LOAD_CONST` shows the value it pushes, to keep it short):
 
 ```
 Round 1:  LOAD_CONST 1, LOAD_CONST 2, ADD  →  LOAD_CONST 3
@@ -102,7 +103,7 @@ it in the bytecode.
 
 ### How It Works
 
-After a `return`, an unconditional `jump`, or `halt`, the instructions
+After a `return`, an unconditional `jump`, a `throw`, or `halt`, the instructions
 that follow are **dead** — normal execution will never reach them.
 
 ```pebble
@@ -145,7 +146,7 @@ fall-through path is still valid when the condition is true:
 4  HALT
 ```
 
-Only truly **unconditional** terminators (`RETURN`, `JUMP`, `HALT`)
+Only truly **unconditional** terminators (`RETURN`, `JUMP`, `THROW`, `HALT`)
 start a dead region.
 
 ## How It Works Under the Hood

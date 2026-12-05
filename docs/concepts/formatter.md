@@ -117,7 +117,7 @@ The formatter works in three steps:
 
 3. **Interleave comments** -- The extracted comments are inserted back into the formatted output at their original positions.
 
-This approach is called **AST-based formatting**. It's the same technique used by famous formatters like Go's `gofmt`, Rust's `rustfmt`, and Python's `black`. Because the formatter rebuilds the code from the AST, the output is always canonical -- formatting the same code twice always produces the same result.
+This approach is called **AST-based formatting**. Well-known formatters such as Go's `gofmt` and Rust's `rustfmt` also rebuild code from a syntax tree. Because the formatter rebuilds the code from the AST, the output is always canonical -- formatting the same code twice always produces the same result.
 
 ### Parenthesization
 

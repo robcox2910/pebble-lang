@@ -22,8 +22,10 @@ Pebble has a family of error types, one for each stage of the compiler:
 | **PebbleRuntimeError** | Running the bytecode | Dividing by zero |
 | **PebbleImportError** | Loading a module | File not found, circular import |
 
-All of them are part of the same family (they inherit from `PebbleError`), so
-the compiler can catch *any* Pebble error when it needs to.
+All of them are part of the same family: each one is a kind of `PebbleError`,
+the way a robin and a sparrow are both kinds of bird. (Programmers say they
+*inherit* from `PebbleError`.) So the compiler can catch *any* Pebble error
+when it needs to.
 
 ## Anatomy of an Error
 
@@ -40,7 +42,7 @@ code and draws a little arrow (`^`) pointing to the exact spot:
 
 ```
 1 | let x = @
-        ^
+            ^
 Unexpected character '@'
 ```
 
@@ -51,8 +53,8 @@ Here's one from line 3 of a longer program:
 
 ```
 3 | print(x + )
-               ^
-Expected expression after '+'
+              ^
+Unexpected token ')'
 ```
 
 ## Collecting Multiple Errors
@@ -61,10 +63,25 @@ Some compilers stop at the first error they find. That's like a teacher who
 reads one sentence of your essay, finds a spelling mistake, and hands it
 straight back without reading the rest.
 
-Pebble's **ErrorCollector** is smarter. It gathers up all the errors it can
-find and reports them all at once. That way, you can fix several mistakes in one
-go instead of playing whack-a-mole -- fix one, run again, find the next, fix
-it, run again...
+Pebble has a tool for the other way of working, called **ErrorCollector**.
+It is a box you can drop several errors into, then print them all at once.
+That way, you could fix several mistakes in one go instead of playing
+whack-a-mole -- fix one, run again, find the next, fix it, run again...
+
+The `pebble` command itself still stops at the first error it finds. You can
+try the collector from Python:
+
+```python
+from pebble.errors import ErrorCollector, LexerError, ParseError
+
+source = "let x = @\nlet y = 2\nprint(y\n"
+errors = ErrorCollector()
+errors.add(LexerError("Unexpected character '@'", line=1, column=9))
+errors.add(ParseError("Expected ')' after print argument", line=3, column=8))
+print(errors.format_all(source))
+```
+
+This prints:
 
 ```
 1 | let x = @
@@ -72,11 +89,11 @@ it, run again...
 Unexpected character '@'
 
 3 | print(y
-            ^
-Expected ')' after argument
+           ^
+Expected ')' after print argument
 ```
 
-Two errors, reported together. Much more efficient!
+Two errors, reported together, with a blank line between them.
 
 ## Summary
 
@@ -85,4 +102,4 @@ Two errors, reported together. Much more efficient!
 | Error message | A teacher circling mistakes on your homework |
 | Line & column | "Page 3, second paragraph, fifth word" |
 | Caret pointer | A red arrow drawn under the mistake |
-| ErrorCollector | Marking all mistakes at once, not just the first |
+| ErrorCollector | A box that holds several mistakes so they can be marked at once |

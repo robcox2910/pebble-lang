@@ -2,11 +2,11 @@
 
 Run a ``.pbl`` file through the full pipeline::
 
-    pebble examples/hello.pbl
+    pebble hello.pbl
 
 Start the debugger::
 
-    pebble --debug examples/hello.pbl
+    pebble --debug hello.pbl
 
 Format a ``.pbl`` file in place::
 

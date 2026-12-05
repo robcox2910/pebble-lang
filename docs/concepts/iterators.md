@@ -128,7 +128,11 @@ print(doubled)   # [2, 4, 6]
 let chars = [ch for ch in "hi"]
 print(chars)     # [h, i]
 
-fn gen() { yield 1; yield 2; yield 3 }
+fn gen() {
+    yield 1
+    yield 2
+    yield 3
+}
 let tens = [x * 10 for x in gen()]
 print(tens)      # [10, 20, 30]
 ```

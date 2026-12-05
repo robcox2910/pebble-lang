@@ -201,11 +201,11 @@ class Bad {
 let d = Dog("Rex")             # Error: expects 2 arguments, got 1
 
 # Calling a method that doesn't exist
-d.fly()                        # Error: Class 'Dog' has no method 'fly'
+d.fly()                        # Error: Unknown method 'fly'
 
 # Calling a method on a non-class value
 let x = 42
-x.bark()                       # Error: not a struct
+x.bark()                       # Error: Value of type 'int' is not a struct
 
 # Duplicate field names
 class Bad { x, x }             # Error: Duplicate field 'x'

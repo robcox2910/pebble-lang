@@ -476,7 +476,7 @@ _TERMINAL_OPCODES: frozenset[OpCode] = frozenset(
 def _eliminate_dead_code(instructions: list[Instruction]) -> list[Instruction]:
     """Remove unreachable instructions and adjust jump targets.
 
-    After a RETURN, JUMP, or HALT, mark subsequent instructions as dead
+    After a RETURN, JUMP, THROW or HALT, mark subsequent instructions as dead
     until hitting an index that is a jump target.
     """
     if not instructions:
