@@ -99,6 +99,15 @@ error:
 next(g)   # Error! Generator is exhausted
 ```
 
+The error points at the `next()` call that ran out, so you can see which
+one asked for too much:
+
+```text
+7 | next(g)
+    ^
+Generator is exhausted
+```
+
 ## For-Loops with Generators
 
 The most common way to use a generator is with a `for` loop. The loop

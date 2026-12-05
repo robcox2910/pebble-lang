@@ -17,6 +17,9 @@ from tests.conftest import run_source
 
 FIRST_LINE = 1
 FIRST_COLUMN = 1
+EXHAUSTED_CALL_LINE = 6
+EXHAUSTED_CALL_COLUMN = 7
+EXHAUSTED_AGAIN_LINE = 11
 
 
 # =============================================================================
@@ -138,6 +141,42 @@ next(g)
 """
         with pytest.raises(PebbleRuntimeError, match="exhausted"):
             run_source(source)
+
+    def test_generator_exhaustion_error_location(self) -> None:
+        """The exhausted error points at the ``next()`` call that ran out."""
+        source = """\
+fn gen() {
+    yield 1
+}
+let g = gen()
+print(next(g))
+print(next(g))
+"""
+        with pytest.raises(PebbleRuntimeError, match="exhausted") as excinfo:
+            run_source(source)
+        assert (excinfo.value.line, excinfo.value.column) == (
+            EXHAUSTED_CALL_LINE,
+            EXHAUSTED_CALL_COLUMN,
+        )
+
+    def test_already_exhausted_error_location(self) -> None:
+        """Calling ``next()`` again after the error also points at that call."""
+        source = """\
+fn gen() {
+    yield 1
+}
+let g = gen()
+print(next(g))
+try {
+    next(g)
+} catch e {
+    print(e)
+}
+print(next(g))
+"""
+        with pytest.raises(PebbleRuntimeError, match="exhausted") as excinfo:
+            run_source(source)
+        assert excinfo.value.line == EXHAUSTED_AGAIN_LINE
 
     def test_bare_yield_produces_null(self) -> None:
         """A bare yield should produce null."""

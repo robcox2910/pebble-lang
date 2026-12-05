@@ -388,6 +388,194 @@ async_run(main())
             run_source(source)
 
 
+class TestAsyncCatchAcrossAwait:
+    """A ``try`` around ``await`` catches what the awaited coroutine throws."""
+
+    def test_docs_example_catches_thrown_error(self) -> None:
+        """The example on the async page prints the caught message."""
+        source = """\
+async fn risky() {
+    throw "something went wrong"
+}
+
+async fn main() {
+    try {
+        await risky()
+    } catch e {
+        print("caught: " + e)
+    }
+}
+
+async_run(main())
+"""
+        assert run_source(source) == "caught: something went wrong\n"
+
+    def test_catches_runtime_error(self) -> None:
+        """A runtime error (not a ``throw``) in the awaited coroutine is caught too."""
+        source = """\
+async fn divide(n) {
+    return n / 0
+}
+async fn main() {
+    try {
+        await divide(1)
+    } catch e {
+        print("caught")
+    }
+    return "done"
+}
+print(async_run(main()))
+"""
+        assert run_source(source) == "caught\ndone\n"
+
+    def test_error_passes_through_middle_coroutine(self) -> None:
+        """An error travels up two awaits to the coroutine that catches it."""
+        source = """\
+async fn inner() {
+    throw "deep"
+}
+async fn middle() {
+    await inner()
+    print("not reached")
+}
+async fn main() {
+    try {
+        await middle()
+    } catch e {
+        print("caught: " + e)
+    }
+}
+async_run(main())
+"""
+        assert run_source(source) == "caught: deep\n"
+
+    def test_code_after_catch_keeps_running(self) -> None:
+        """After catching, the coroutine carries on and can await again."""
+        source = """\
+async fn risky() {
+    throw "oops"
+}
+async fn value() {
+    return 7
+}
+async fn main() {
+    let total = 1
+    try {
+        await risky()
+    } catch e {
+        total = total + 1
+    }
+    let v = await value()
+    return total + v
+}
+print(async_run(main()))
+"""
+        assert run_source(source) == "9\n"
+
+    def test_finally_runs_after_caught_await_error(self) -> None:
+        """A ``finally`` block runs after the caught error."""
+        source = """\
+async fn risky() {
+    throw "oops"
+}
+async fn main() {
+    try {
+        await risky()
+    } catch e {
+        print("caught")
+    } finally {
+        print("finally")
+    }
+}
+async_run(main())
+"""
+        assert run_source(source) == "caught\nfinally\n"
+
+    def test_try_around_sleep_does_not_leak_to_other_task(self) -> None:
+        """A task paused inside ``try`` doesn't catch another task's error."""
+        source = """\
+async fn sleeper() {
+    try {
+        await sleep(5)
+    } catch e {
+        print("wrong task caught: " + e)
+    }
+    return "slept"
+}
+async fn bad() {
+    await sleep(1)
+    throw "bad task"
+}
+async fn main() {
+    let s = spawn(sleeper())
+    try {
+        await bad()
+    } catch e {
+        print("main caught: " + e)
+    }
+    print(await s)
+}
+async_run(main())
+"""
+        assert run_source(source) == "main caught: bad task\nslept\n"
+
+    def test_uncaught_error_still_escapes(self) -> None:
+        """With no ``catch`` anywhere, the error still stops ``async_run``."""
+        source = """\
+async fn inner() {
+    throw "loose"
+}
+async fn main() {
+    try {
+        let x = 1
+    } catch e {
+        print("wrong")
+    }
+    await inner()
+}
+async_run(main())
+"""
+        with pytest.raises(PebbleRuntimeError, match="loose"):
+            run_source(source)
+
+    def test_top_level_try_around_async_run(self) -> None:
+        """A ``try`` around ``async_run`` catches an error nobody inside caught."""
+        source = """\
+async fn inner() {
+    throw "outside"
+}
+async fn main() {
+    await inner()
+}
+try {
+    async_run(main())
+} catch e {
+    print("caught: " + e)
+}
+"""
+        assert run_source(source) == "caught: outside\n"
+
+    def test_value_under_await_is_kept(self) -> None:
+        """A value waiting on the stack while a coroutine pauses is still there after."""
+        source = """\
+async fn slow(n) {
+    await sleep(1)
+    return n
+}
+async fn add_one() {
+    return 1 + await slow(10)
+}
+async fn main() {
+    let a = spawn(add_one())
+    let b = spawn(add_one())
+    print(await a)
+    print(await b)
+}
+async_run(main())
+"""
+        assert run_source(source) == "11\n11\n"
+
+
 class TestCoroutineTypeAndFormat:
     """Test type() and string formatting of coroutines."""
 

@@ -12,6 +12,7 @@ a new child scope.  Variable lookup walks the chain toward the root.
 from dataclasses import dataclass, field
 from typing import ClassVar
 
+from pebble._renames import apply_renames, storage_name
 from pebble.ast_nodes import (
     ArrayLiteral,
     Assignment,
@@ -129,6 +130,8 @@ class Scope:
         functions: Map of function names to ``(param_count, location)`` tuples.
         parent: Enclosing scope, or ``None`` for the global scope.
         function_name: Name of the enclosing function, or ``None`` at top level.
+        storage: Map of variable names to the storage name the compiler
+            uses, for block variables that hide an outer variable.
 
     """
 
@@ -137,6 +140,12 @@ class Scope:
     constants: set[str] = field(default_factory=lambda: set())
     parent: Scope | None = None
     function_name: str | None = None
+    storage: dict[str, str] = field(default_factory=lambda: {})
+
+    @property
+    def is_block(self) -> bool:
+        """Return True for a block scope (not the global scope or a function's own scope)."""
+        return self.parent is not None and self.function_name is None
 
     # -- Variables ------------------------------------------------------------
 
@@ -176,6 +185,13 @@ class Scope:
         if self.parent is not None:
             return self.parent.resolve_variable_scope(name)
         return None
+
+    def resolve_storage(self, name: str) -> str:
+        """Return the storage name of the variable *name* refers to from here."""
+        scope = self.resolve_variable_scope(name)
+        if scope is None:
+            return name
+        return scope.storage.get(name, name)
 
     @property
     def owning_function(self) -> str | None:
@@ -240,6 +256,8 @@ class SemanticAnalyzer:
         self._class_parents: dict[str, str] = {}
         self._class_fields: dict[str, list[str]] = {}
         self._enums: dict[str, list[str]] = {}
+        self._renames: dict[int, dict[str, object]] = {}
+        self._block_variable_count = 0
 
     # -- Closure metadata -----------------------------------------------------
 
@@ -276,10 +294,18 @@ class SemanticAnalyzer:
     # -- Public API -----------------------------------------------------------
 
     def analyze(self, program: Program) -> Program:
-        """Analyze *program* and return it unchanged if valid."""
+        """Analyze *program* and return it, ready for the compiler, if valid.
+
+        A ``let`` inside a block that hides an outer variable gets its own
+        storage name (see :mod:`pebble._renames`), so the program that comes
+        back may be a copy with those names swapped in.
+        """
+        self._renames = {}
         for stmt in program.statements:
             self._visit_statement(stmt)
-        return program
+        renamed = apply_renames(program, self._renames)
+        self._renames = {}
+        return renamed
 
     # -- Scope helpers --------------------------------------------------------
 
@@ -293,6 +319,33 @@ class SemanticAnalyzer:
             msg = "Cannot pop the global scope"
             raise RuntimeError(msg)
         self._scope = self._scope.parent
+
+    def _declare(self, name: str, location: SourceLocation, *, constant: bool = False) -> str:
+        """Declare *name* in the current scope and return its storage name.
+
+        A block variable that hides a variable from an enclosing scope gets
+        a fresh storage name such as ``x$1``, so the two never share a slot
+        at run time.
+        """
+        if constant:
+            self._scope.declare_constant(name, location)
+        else:
+            self._scope.declare_variable(name, location)
+        scope = self._scope
+        parent = scope.parent
+        if scope.is_block and parent is not None and parent.resolve_variable(name) is not None:
+            self._block_variable_count += 1
+            scope.storage[name] = storage_name(name, self._block_variable_count)
+        return scope.storage.get(name, name)
+
+    def _rename(self, node: object, field_name: str, new_value: object, old_value: object) -> None:
+        """Record that *node*'s *field_name* must become *new_value* if it differs."""
+        if new_value != old_value:
+            self._renames.setdefault(id(node), {})[field_name] = new_value
+
+    def _use(self, node: object, field_name: str, name: str) -> None:
+        """Record the storage name for a use of the variable *name* in *node*."""
+        self._rename(node, field_name, self._scope.resolve_storage(name), name)
 
     _GENERIC_PARAM_COUNTS: ClassVar[dict[str, int]] = {"List": 1, "Dict": 2}
 
@@ -413,14 +466,15 @@ class SemanticAnalyzer:
         self._visit_expression(node.value)
         if node.type_annotation is not None:
             self._validate_type_annotation(node.type_annotation, node.location)
-        self._scope.declare_variable(node.name, node.location)
+        self._rename(node, "name", self._declare(node.name, node.location), node.name)
 
     def _visit_const_assignment(self, node: ConstAssignment) -> None:
         """Visit a ``const`` declaration — check value, then declare as constant."""
         self._visit_expression(node.value)
         if node.type_annotation is not None:
             self._validate_type_annotation(node.type_annotation, node.location)
-        self._scope.declare_constant(node.name, node.location)
+        storage = self._declare(node.name, node.location, constant=True)
+        self._rename(node, "name", storage, node.name)
 
     def _visit_reassignment(self, node: Reassignment) -> None:
         """Visit a reassignment — resolve name, then check value."""
@@ -431,19 +485,20 @@ class SemanticAnalyzer:
             msg = f"Cannot reassign constant '{node.name}'"
             raise SemanticError(msg, line=node.location.line, column=node.location.column)
         self._check_capture(node.name)
+        self._use(node, "name", node.name)
         self._visit_expression(node.value)
 
     def _visit_unpack_assignment(self, node: UnpackAssignment) -> None:
         """Visit a ``let x, y = expr`` — check value, then declare each name."""
         self._visit_expression(node.value)
-        for name in node.names:
-            self._scope.declare_variable(name, node.location)
+        storage = [self._declare(name, node.location) for name in node.names]
+        self._rename(node, "names", storage, node.names)
 
     def _visit_unpack_const_assignment(self, node: UnpackConstAssignment) -> None:
         """Visit a ``const x, y = expr`` — check value, then declare each as constant."""
         self._visit_expression(node.value)
-        for name in node.names:
-            self._scope.declare_constant(name, node.location)
+        storage = [self._declare(name, node.location, constant=True) for name in node.names]
+        self._rename(node, "names", storage, node.names)
 
     def _visit_unpack_reassignment(self, node: UnpackReassignment) -> None:
         """Visit a ``x, y = expr`` — resolve each name, check not const, then check value."""
@@ -455,6 +510,8 @@ class SemanticAnalyzer:
                 msg = f"Cannot reassign constant '{name}'"
                 raise SemanticError(msg, line=node.location.line, column=node.location.column)
             self._check_capture(name)
+        storage = [self._scope.resolve_storage(name) for name in node.names]
+        self._rename(node, "names", storage, node.names)
         self._visit_expression(node.value)
 
     def _visit_if(self, node: IfStatement) -> None:
@@ -481,7 +538,7 @@ class SemanticAnalyzer:
         """Visit a ``for`` loop — iterable in current scope, variable + body in new scope."""
         self._visit_expression(node.iterable)
         self._push_scope()
-        self._scope.declare_variable(node.variable, node.location)
+        self._rename(node, "variable", self._declare(node.variable, node.location), node.variable)
         self._loop_depth += 1
         for stmt in node.body:
             self._visit_statement(stmt)
@@ -492,7 +549,7 @@ class SemanticAnalyzer:
         """Visit a list comprehension — iterable in current scope, variable + mapping in new scope."""
         self._visit_expression(node.iterable)
         self._push_scope()
-        self._scope.declare_variable(node.variable, node.location)
+        self._rename(node, "variable", self._declare(node.variable, node.location), node.variable)
         self._visit_expression(node.mapping)
         if node.condition is not None:
             self._visit_expression(node.condition)
@@ -661,7 +718,8 @@ class SemanticAnalyzer:
         self._try_depth -= 1
         self._push_scope()
         if node.catch_variable is not None:
-            self._scope.declare_variable(node.catch_variable, node.location)
+            storage = self._declare(node.catch_variable, node.location)
+            self._rename(node, "catch_variable", storage, node.catch_variable)
         for stmt in node.catch_body:
             self._visit_statement(stmt)
         self._pop_scope()
@@ -694,7 +752,8 @@ class SemanticAnalyzer:
 
             self._push_scope()
             if isinstance(case.pattern, CapturePattern):
-                self._scope.declare_variable(case.pattern.name, case.pattern.location)
+                storage = self._declare(case.pattern.name, case.pattern.location)
+                self._rename(case.pattern, "name", storage, case.pattern.name)
             for stmt in case.body:
                 self._visit_statement(stmt)
             self._pop_scope()
@@ -782,8 +841,9 @@ class SemanticAnalyzer:
             return
         declaring_fn = declaring_scope.owning_function
         if declaring_fn is not None and declaring_fn != current_fn:
-            self._free_vars.setdefault(current_fn, set()).add(name)
-            self._cell_vars.setdefault(declaring_fn, set()).add(name)
+            storage = declaring_scope.storage.get(name, name)
+            self._free_vars.setdefault(current_fn, set()).add(storage)
+            self._cell_vars.setdefault(declaring_fn, set()).add(storage)
 
     # -- Expression visitors --------------------------------------------------
 
@@ -808,6 +868,7 @@ class SemanticAnalyzer:
             msg = f"Undeclared variable '{node.name}'"
             raise SemanticError(msg, line=node.location.line, column=node.location.column)
         self._check_capture(node.name)
+        self._use(node, "name", node.name)
 
     def _visit_function_call(self, node: FunctionCall) -> None:
         """Resolve a function call, checking existence and arity."""
@@ -820,6 +881,7 @@ class SemanticAnalyzer:
             # Allow calling variables that may hold closures
             if self._scope.resolve_variable(node.name) is not None:
                 self._check_capture(node.name)
+                self._use(node, "name", node.name)
                 for arg in node.arguments:
                     self._visit_expression(arg)
                 return

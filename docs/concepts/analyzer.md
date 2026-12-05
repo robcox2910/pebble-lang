@@ -96,6 +96,19 @@ if true {
 print(x)         # Prints 1 -- the outer x was never changed
 ```
 
+How does the VM keep the two `x`s apart? Think of two children called Sam
+in one class: the teacher writes "Sam B" on the register for the new one.
+When the analyzer sees a `let` in a block that hides an outer name, it
+gives the inner variable a storage name of its own, such as `x$1`, and
+uses that name everywhere the inner `x` is used. The compiler and the VM
+only ever see `x$1`, so the outer `x` is never touched. Error messages
+still say `x`, because that's the name you wrote. (The debugger's `locals`
+command shows the storage name, so you may spot `x$1` there.)
+
+The same goes for a `for` loop variable, a `catch` variable and a `case let`
+name: each one belongs to its own block and leaves an outer variable with
+the same name alone.
+
 ### Using a Variable
 
 When you use a variable name, the analyzer checks: "Is this name on any
@@ -207,9 +220,8 @@ fn check(x) {
 Here's a bigger example showing how scopes nest:
 
 ```pebble
-let total = 0                # Global scope
-
 fn process(n) {              # New scope: n is a parameter
+    let total = 0            # Lives in the function's room
     for i in range(n) {      # New scope: i is the loop variable
         if i > 0 {           # New scope
             let temp = i     # Only visible inside this if-block
@@ -218,8 +230,11 @@ fn process(n) {              # New scope: n is a parameter
     }
     # i is gone here (left the for-room)
     # temp is gone here (left the if-room)
-    # n is still visible (we're still in the function)
+    # n and total are still visible (we're still in the function)
+    return total
 }
+
+print(process(4))            # Prints 6
 ```
 
 ## Error Examples

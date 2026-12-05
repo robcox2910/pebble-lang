@@ -262,6 +262,11 @@ async_run(main())
 # prints: caught: something went wrong
 ```
 
+The `try` belongs to `main`, even while `main` is paused at the `await`.
+When `risky` throws, the error is handed back to `main` at the `await`,
+so `main`'s `catch` runs. If `main` didn't catch it, the error would go
+on to whichever coroutine was awaiting `main`, and so on up the chain.
+
 If an error is not caught, it propagates out of `async_run` just like a
 normal function error.
 
@@ -283,7 +288,14 @@ function ready to run later.
 
 The `AWAIT` bytecode instruction saves the current coroutine's state
 (instruction pointer, variables, closure cells) and hands control back
-to the event loop, just like `YIELD` does for generators.
+to the event loop, just like `YIELD` does for generators. It also packs
+up the coroutine's open `try` blocks and any values it was halfway
+through using (like the `1` in `1 + await f()`). Another task that runs
+in the meantime can't catch this coroutine's errors by mistake, or use
+its values. When the coroutine resumes, they're unpacked again.
+
+If an awaited coroutine fails, the event loop resumes the coroutine that
+was waiting for it and throws the error at its `await`.
 
 The event loop lives inside the VM. It maintains two queues:
 
