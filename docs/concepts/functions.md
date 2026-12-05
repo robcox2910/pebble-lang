@@ -166,6 +166,49 @@ print(first_positive(-1))
 
 This prints `null`.
 
+## Using Variables From Outside: Globals
+
+A variable made with `let` at the top of your program -- outside every
+function -- is called a **global**. Every function can see it, like a
+noticeboard in the school hallway that every classroom can read:
+
+```pebble
+let greeting = "Hello"
+
+fn welcome(name) {
+    return greeting + ", " + name + "!"
+}
+
+print(welcome("Sam"))   # prints: Hello, Sam!
+greeting = "Hi"
+print(welcome("Sam"))   # prints: Hi, Sam!
+```
+
+Notice the second line of output: the function reads the noticeboard
+*when it runs*, so it sees whatever is written there right now.
+
+A function can also change a global, just by assigning to it:
+
+```pebble
+let score = 0
+
+fn add_points(n) {
+    score = score + n
+}
+
+add_points(5)
+add_points(3)
+print(score)   # prints: 8
+```
+
+Two rules keep things tidy:
+
+- If a function has its own variable or parameter with the same name, the
+  function uses its own one, and the global is left alone.
+- You must make a global *before* the function that uses it. Pebble reads
+  your program from top to bottom, so a function can't use a variable from
+  further down the file.
+
 ## Returning Multiple Values
 
 Sometimes a function needs to hand back more than one result -- like a

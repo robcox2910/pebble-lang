@@ -352,6 +352,7 @@ class TestInheritanceCompiler:
         compiler = Compiler(
             cell_vars=analyzer.cell_vars,
             free_vars=analyzer.free_vars,
+            global_vars=analyzer.global_vars,
             enums=analyzer.enums,
             class_parents=analyzer.class_parents,
         )

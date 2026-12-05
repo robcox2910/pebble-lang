@@ -252,6 +252,8 @@ class SemanticAnalyzer:
         self._past_imports = False
         self._cell_vars: dict[str, set[str]] = {}
         self._free_vars: dict[str, set[str]] = {}
+        self._global_vars: dict[str, set[str]] = {}
+        self._top_level_variables: set[str] = set()
         self._class_methods: dict[str, dict[str, int]] = {}
         self._class_parents: dict[str, str] = {}
         self._class_fields: dict[str, list[str]] = {}
@@ -270,6 +272,26 @@ class SemanticAnalyzer:
     def free_vars(self) -> dict[str, set[str]]:
         """Map of function name → variables captured from outer functions."""
         return self._free_vars
+
+    @property
+    def global_vars(self) -> dict[str, set[str]]:
+        """Return the top-level variables each function reads or reassigns.
+
+        Maps a function's name to the storage names of the top-level
+        (global) variables it uses, so the compiler can emit
+        ``LOAD_GLOBAL`` and ``STORE_GLOBAL`` for them.
+        """
+        return self._global_vars
+
+    @property
+    def top_level_variables(self) -> set[str]:
+        """Return the storage names of variables declared by top-level code.
+
+        These are the ``let`` and ``const`` variables (and loop, ``catch``
+        and ``case`` variables) that belong to no function. Functions,
+        structs and imported constants are not included.
+        """
+        return self._top_level_variables
 
     @property
     def class_methods(self) -> dict[str, dict[str, int]]:
@@ -333,10 +355,31 @@ class SemanticAnalyzer:
             self._scope.declare_variable(name, location)
         scope = self._scope
         parent = scope.parent
-        if scope.is_block and parent is not None and parent.resolve_variable(name) is not None:
+        if parent is not None and self._needs_own_storage(scope, parent, name):
             self._block_variable_count += 1
             scope.storage[name] = storage_name(name, self._block_variable_count)
-        return scope.storage.get(name, name)
+        storage = scope.storage.get(name, name)
+        if scope.owning_function is None:
+            self._top_level_variables.add(storage)
+        return storage
+
+    def _needs_own_storage(self, scope: Scope, parent: Scope, name: str) -> bool:
+        """Return True if a new variable *name* in *scope* must not share an outer slot.
+
+        A block variable that hides an outer one always gets its own
+        storage name. So does a function's own ``let`` that hides a global
+        the function has already read (``print(x)`` then ``let x = 2``):
+        the earlier read must keep reaching the global.
+        """
+        outer = parent.resolve_variable_scope(name)
+        if outer is None:
+            return False
+        if scope.is_block:
+            return True
+        function = scope.owning_function
+        if function is None or outer.owning_function is not None:
+            return False
+        return outer.storage.get(name, name) in self._global_vars.get(function, set())
 
     def _rename(self, node: object, field_name: str, new_value: object, old_value: object) -> None:
         """Record that *node*'s *field_name* must become *new_value* if it differs."""
@@ -834,13 +877,18 @@ class SemanticAnalyzer:
     # -- Closure helpers ------------------------------------------------------
 
     def _check_capture(self, name: str) -> None:
-        """Record a cross-function variable capture if applicable."""
+        """Record a cross-function capture, or a function's use of a global."""
         current_fn = self._scope.owning_function
         declaring_scope = self._scope.resolve_variable_scope(name)
         if declaring_scope is None or current_fn is None:
             return
         declaring_fn = declaring_scope.owning_function
-        if declaring_fn is not None and declaring_fn != current_fn:
+        if declaring_fn is None:
+            # A top-level variable used inside a function: a global.
+            storage = declaring_scope.storage.get(name, name)
+            self._global_vars.setdefault(current_fn, set()).add(storage)
+            return
+        if declaring_fn != current_fn:
             storage = declaring_scope.storage.get(name, name)
             self._free_vars.setdefault(current_fn, set()).add(storage)
             self._cell_vars.setdefault(declaring_fn, set()).add(storage)

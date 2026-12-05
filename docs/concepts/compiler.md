@@ -319,6 +319,48 @@ RETURN
 The main program doesn't contain any of the function's instructions — it
 just knows the function exists so it can `CALL` it later.
 
+### Top-Level (Global) Variables
+
+A variable made with `let` at the top of the program, outside every
+function, is a **global**. Think of it as the class noticeboard in the
+hallway: every room (function) can read it, and anyone can rub out the
+number and write a new one.
+
+```pebble
+let count = 0
+
+fn tick() {
+    count = count + 1
+}
+
+tick()
+tick()
+print(count)   # 2
+```
+
+Inside `tick`, `count` isn't one of the function's own variables, so
+`LOAD_NAME` (which only looks in the function's own notebook) would never
+find it. The analyzer has already worked out that `count` lives at the top
+level, so the compiler uses two special instructions for it instead.
+Here's the real bytecode for `tick`:
+
+```
+LOAD_GLOBAL "count"    # read count from the top-level variables
+LOAD_CONST 0           # push 1
+ADD
+STORE_GLOBAL "count"   # write the new value back to the top level
+LOAD_CONST 1           # push null (tick has no return)
+RETURN
+```
+
+At the top level itself nothing changes: the main program still uses
+`STORE_NAME "count"` and `LOAD_NAME "count"`, because its own notebook
+*is* the top-level notebook.
+
+If a function makes its own `let count` (or has a parameter called
+`count`), that local variable wins, and the compiler uses plain
+`LOAD_NAME` and `STORE_NAME` for it. The global is left alone.
+
 ## The Full OpCode Set
 
 | OpCode | Operand | What it does |
@@ -326,6 +368,8 @@ just knows the function exists so it can `CALL` it later.
 | `LOAD_CONST` | index | Push a constant onto the stack |
 | `STORE_NAME` | name | Pop the top value and save it as a variable |
 | `LOAD_NAME` | name | Push a variable's value onto the stack |
+| `LOAD_GLOBAL` | name | Inside a function: push a top-level variable's value |
+| `STORE_GLOBAL` | name | Inside a function: pop and save into a top-level variable |
 | `ADD` | — | Pop two values, push their sum |
 | `SUBTRACT` | — | Pop two values, push the difference |
 | `MULTIPLY` | — | Pop two values, push the product |

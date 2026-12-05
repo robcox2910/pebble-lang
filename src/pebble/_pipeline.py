@@ -110,6 +110,7 @@ def compile_program(source: str, *, modules: Mapping[str, StdlibModule], base_di
     compiled = Compiler(
         cell_vars=analyzer.cell_vars,
         free_vars=analyzer.free_vars,
+        global_vars=analyzer.global_vars,
         enums=resolver.merged_enums,
         class_parents=resolver.merged_class_parents,
         structs=resolver.merged_structs,

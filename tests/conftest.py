@@ -52,6 +52,7 @@ def compile_source(source: str) -> CompiledProgram:
     return Compiler(
         cell_vars=analyzer.cell_vars,
         free_vars=analyzer.free_vars,
+        global_vars=analyzer.global_vars,
         enums=analyzer.enums,
         class_parents=analyzer.class_parents,
     ).compile(analyzed)
@@ -87,6 +88,7 @@ def run_source(source: str) -> str:
     compiled = Compiler(
         cell_vars=analyzer.cell_vars,
         free_vars=analyzer.free_vars,
+        global_vars=analyzer.global_vars,
         enums=analyzer.enums,
         class_parents=analyzer.class_parents,
     ).compile(analyzed)
@@ -107,6 +109,7 @@ def run_source_with_imports(source: str, *, base_dir: Path) -> str:
     compiled = Compiler(
         cell_vars=analyzer.cell_vars,
         free_vars=analyzer.free_vars,
+        global_vars=analyzer.global_vars,
         enums=analyzer.enums,
         class_parents=analyzer.class_parents,
     ).compile(analyzed)
@@ -153,6 +156,7 @@ def run_source_with_stdlib(
     compiled = Compiler(
         cell_vars=analyzer.cell_vars,
         free_vars=analyzer.free_vars,
+        global_vars=analyzer.global_vars,
         enums=analyzer.enums,
         class_parents=analyzer.class_parents,
         variable_arity_functions=resolver.variable_arity_functions,

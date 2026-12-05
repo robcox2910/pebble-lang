@@ -341,9 +341,11 @@ class Debugger:
     # -- Variable lookup ------------------------------------------------------
 
     def _lookup_variable(self, name: str, frames: list[Frame]) -> Value:
-        """Look up *name* in the current frame's locals and cells.
+        """Look up *name* in the current frame's locals and cells, then the globals.
 
-        Return the sentinel if not found.
+        Inside a function from the program being debugged, a name that
+        isn't local falls back to the program's top-level variables, just
+        as ``LOAD_GLOBAL`` does. Return the sentinel if not found.
         """
         if not frames:
             return _SENTINEL
@@ -352,6 +354,9 @@ class Debugger:
             return frame.variables[name]
         if name in frame.cells:
             return frame.cells[name].value
+        main = frames[0]
+        if frame.code.module == main.code.module and name in main.variables:
+            return main.variables[name]
         return _SENTINEL
 
 

@@ -86,6 +86,7 @@ class Repl:
         compiled = Compiler(
             cell_vars=self._analyzer.cell_vars,
             free_vars=self._analyzer.free_vars,
+            global_vars=self._analyzer.global_vars,
             enums=self._enums,
             class_parents=self._class_parents,
             structs=self._structs,

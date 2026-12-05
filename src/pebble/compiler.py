@@ -181,6 +181,7 @@ class Compiler:
         *,
         cell_vars: dict[str, set[str]] | None = None,
         free_vars: dict[str, set[str]] | None = None,
+        global_vars: dict[str, set[str]] | None = None,
         enums: dict[str, list[str]] | None = None,
         class_parents: dict[str, str] | None = None,
         structs: dict[str, list[str]] | None = None,
@@ -188,7 +189,12 @@ class Compiler:
         functions: dict[str, CodeObject] | None = None,
         variable_arity_functions: dict[str, int] | None = None,
     ) -> None:
-        """Create a compiler with an empty main CodeObject."""
+        """Create a compiler with an empty main CodeObject.
+
+        *global_vars* maps each function to the top-level variables it
+        uses (from the analyzer), so they compile to ``LOAD_GLOBAL`` and
+        ``STORE_GLOBAL``.
+        """
         self._main = CodeObject(name="<main>")
         self._functions: dict[str, CodeObject] = dict(functions) if functions else {}
         self._current = self._main
@@ -205,6 +211,7 @@ class Compiler:
         self._enums: dict[str, list[str]] = dict(enums) if enums else {}
         self._cell_vars = cell_vars or {}
         self._free_vars = free_vars or {}
+        self._global_vars = global_vars or {}
         self._function_defaults: dict[str, list[Expression | None]] = {}
         self._variable_arity_functions: dict[str, int] = (
             dict(variable_arity_functions) if variable_arity_functions else {}
@@ -216,6 +223,12 @@ class Compiler:
         return name in self._cell_vars.get(fn_name, set()) or name in self._free_vars.get(
             fn_name, set()
         )
+
+    def _is_global_var(self, name: str) -> bool:
+        """Return True if *name* is a top-level variable used inside the current function."""
+        if self._current is self._main:
+            return False
+        return name in self._global_vars.get(self._current.name, set())
 
     # -- Public API -----------------------------------------------------------
 
@@ -263,8 +276,13 @@ class Compiler:
         *,
         location: SourceLocation | None = None,
     ) -> None:
-        """Emit STORE_CELL or STORE_NAME depending on closure analysis."""
-        opcode = OpCode.STORE_CELL if self._is_cell_var(name) else OpCode.STORE_NAME
+        """Emit STORE_CELL, STORE_GLOBAL or STORE_NAME depending on where *name* lives."""
+        if self._is_cell_var(name):
+            opcode = OpCode.STORE_CELL
+        elif self._is_global_var(name):
+            opcode = OpCode.STORE_GLOBAL
+        else:
+            opcode = OpCode.STORE_NAME
         self._emit(opcode, name, location=location)
 
     def _emit_load(
@@ -273,8 +291,13 @@ class Compiler:
         *,
         location: SourceLocation | None = None,
     ) -> None:
-        """Emit LOAD_CELL or LOAD_NAME depending on closure analysis."""
-        opcode = OpCode.LOAD_CELL if self._is_cell_var(name) else OpCode.LOAD_NAME
+        """Emit LOAD_CELL, LOAD_GLOBAL or LOAD_NAME depending on where *name* lives."""
+        if self._is_cell_var(name):
+            opcode = OpCode.LOAD_CELL
+        elif self._is_global_var(name):
+            opcode = OpCode.LOAD_GLOBAL
+        else:
+            opcode = OpCode.LOAD_NAME
         self._emit(opcode, name, location=location)
 
     def _current_index(self) -> int:
