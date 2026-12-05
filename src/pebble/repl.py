@@ -24,7 +24,7 @@ from pebble.errors import PebbleError, PebbleRuntimeError, format_traceback
 from pebble.lexer import Lexer
 from pebble.optimizer import optimize
 from pebble.parser import Parser
-from pebble.resolver import ModuleResolver
+from pebble.resolver import ModuleResolver, ResolvedModule
 from pebble.stdlib import StdlibHandler
 from pebble.type_checker import type_check
 from pebble.vm import ModuleState, VirtualMachine
@@ -58,6 +58,9 @@ class Repl:
         self._stdlib_constants: dict[str, Value] = {}
         self._variable_arity_functions: dict[str, int] = {}
         self._module_state = ModuleState()
+        # Every module compiled so far, so importing one again on a later
+        # line gives back the very same functions instead of new copies
+        self._compiled_modules: dict[Path, ResolvedModule] = {}
         self._output: TextIO = output or sys.stdout
 
     def eval_line(self, source: str) -> None:
@@ -73,7 +76,7 @@ class Repl:
         tokens = Lexer(source).tokenize()
         program = Parser(tokens).parse()
 
-        resolver = ModuleResolver(base_dir=Path.cwd())
+        resolver = ModuleResolver(base_dir=Path.cwd(), cache=self._compiled_modules)
         resolver.resolve_imports(program, self._analyzer)
 
         analyzed = self._analyzer.analyze(program)
@@ -206,5 +209,7 @@ def repl(output: TextIO | None = None) -> None:
         except PebbleError as exc:
             if isinstance(exc, PebbleRuntimeError) and exc.traceback:
                 sys.stderr.write(format_traceback(exc) + "\n")
+            elif exc.module:
+                sys.stderr.write(f"Error: {exc}\n")
             else:
                 sys.stderr.write(f"Error: {exc.message}\n")

@@ -176,7 +176,26 @@ Setting up the counter
 "Setting up the counter" appears once, and both buttons add to the same
 `count`. Pebble remembers every module it has already set up (in the
 REPL too, from one line to the next), so importing it again just hands
-back the same module.
+back the same module. You can even import the same file twice in one
+program, or use `import` and `from ... import` on it together; the
+second import runs nothing and gives you the very same names:
+
+```pebble
+import "counter.pbl"
+import "counter.pbl"
+from "counter.pbl" import tick
+
+print(tick())
+```
+
+```
+Setting up the counter
+1
+```
+
+Two *different* files that both define a `tick` still clash, though:
+Pebble can't tell which one you mean, so it says "Function 'tick'
+already defined".
 
 ### An Imported Variable Is a Copy of the Name
 
@@ -368,11 +387,6 @@ Pebble catches import problems early:
 import "nonexistent.pbl"
 # Error: Module 'nonexistent.pbl' not found
 
-# Circular import
-# chicken.pbl imports eggs.pbl, eggs.pbl imports chicken.pbl
-import "chicken.pbl"
-# Error: Circular import: chicken.pbl -> eggs.pbl -> chicken.pbl
-
 # Name not exported
 from "math.pbl" import multiply
 # Error: Module 'math.pbl' does not export 'multiply'
@@ -383,8 +397,48 @@ import "math.pbl"
 # Error: Imports must appear at the top of the file
 ```
 
-A mistake in a module's own code shows up when its code runs, at the
-import. The error names the module's file, so you know which file the
+A circular import is reported at the `import` line that closes the
+loop. Say `farm.pbl` imports `chicken.pbl`, `chicken.pbl` imports
+`eggs.pbl`, and `eggs.pbl` imports `chicken.pbl` again. Running
+`pebble farm.pbl` shows:
+
+```
+In eggs.pbl:
+1 | import "chicken.pbl"
+    ^
+Circular import: chicken.pbl -> eggs.pbl -> chicken.pbl
+```
+
+The first line names the file, and the line shown is from that file:
+`eggs.pbl`'s `import "chicken.pbl"` is the one that goes back to a file
+already being imported, so that is the line to change.
+
+Pebble checks a module's code before anything runs, just like your own
+file. If it finds a mistake there (a typo in a name, a missing bracket),
+the error names the module's file and shows the module's own line:
+
+```pebble
+# settings.pbl
+let width = 10
+let height = 0
+let ratio = width / hieght
+```
+
+```pebble
+import "settings.pbl"
+
+print(ratio)
+```
+
+```
+In settings.pbl:
+3 | let ratio = width / hieght
+                        ^
+Undeclared variable 'hieght'
+```
+
+A mistake in a module's own code that only shows up when its code runs
+happens at the import. The error names the module's file, so you know which file the
 line number belongs to:
 
 ```pebble

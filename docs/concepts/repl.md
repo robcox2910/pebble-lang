@@ -90,6 +90,36 @@ pebble> print(tick())
 2
 ```
 
+Importing the same file again on a later line is fine. The module is
+already set up, so nothing runs again: you just get the very same
+functions and variables back. That works for `from ... import` too, in
+either order:
+
+```
+pebble> import "counter.pbl"
+Setting up the counter
+pebble> print(tick())
+1
+pebble> import "counter.pbl"
+pebble> from "counter.pbl" import tick
+pebble> print(tick())
+2
+```
+
+The count carried on from 1 to 2, because every import hands back the
+same `counter.pbl`.
+
+If a file you import has a mistake in it, the error names that file, and
+the line and column are in that file, not in what you typed:
+
+```
+pebble> import "settings.pbl"
+Error: Undeclared variable 'hieght' at line 3, column 21 in settings.pbl
+```
+
+(Here `settings.pbl` has `let ratio = width / hieght` on line 3, a typo
+for `height`.)
+
 ## Multi-Line Input
 
 When your code has a `{` that hasn't been closed yet, the REPL knows you're

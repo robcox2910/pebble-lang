@@ -28,7 +28,13 @@ from pathlib import Path
 
 from pebble._pipeline import compile_program, run_program
 from pebble.debugger import Debugger
-from pebble.errors import PebbleError, PebbleRuntimeError, format_error, format_traceback
+from pebble.errors import (
+    PebbleError,
+    PebbleRuntimeError,
+    format_error,
+    format_module_error,
+    format_traceback,
+)
 from pebble.formatter import Formatter
 from pebble.lexer import Lexer
 from pebble.linter import Linter
@@ -146,6 +152,8 @@ def main() -> None:
     except PebbleError as exc:
         if isinstance(exc, PebbleRuntimeError) and exc.traceback:
             sys.stderr.write(format_traceback(exc) + "\n")
+        elif exc.module_source:
+            sys.stderr.write(format_module_error(exc) + "\n")
         elif exc.line > 0:
             formatted = format_error(source, line=exc.line, column=exc.column, message=exc.message)
             sys.stderr.write(formatted + "\n")

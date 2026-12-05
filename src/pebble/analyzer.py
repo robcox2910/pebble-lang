@@ -259,6 +259,7 @@ class SemanticAnalyzer:
         self._enums: dict[str, list[str]] = {}
         self._renames: dict[int, dict[str, object]] = {}
         self._block_variable_count = 0
+        self._import_origins: dict[str, str] = {}
 
     # -- Closure metadata -----------------------------------------------------
 
@@ -1130,15 +1131,27 @@ class SemanticAnalyzer:
     # -- Import registration (called by resolver before analyze()) ----------
 
     def register_imported_function(
-        self, name: str, arity: int | tuple[int, ...], location: SourceLocation
+        self,
+        name: str,
+        arity: int | tuple[int, ...],
+        location: SourceLocation,
+        *,
+        origin: str = "",
     ) -> None:
-        """Register an imported function in the global scope."""
-        self._scope.declare_function(name, arity, location)
-        self._scope.variables[name] = location
+        """Register an imported function in the global scope.
 
-    def register_imported_constant(self, name: str, location: SourceLocation) -> None:
+        *origin* names the module it comes from. Importing the same name
+        from the same module again (say, on a later REPL line) changes
+        nothing; any other clash is an error.
+        """
+        if self._declare_imported_name(name, location, origin, arity=arity):
+            self._scope.variables[name] = location
+
+    def register_imported_constant(
+        self, name: str, location: SourceLocation, *, origin: str = ""
+    ) -> None:
         """Register an imported constant (stdlib value) in the global scope."""
-        self._scope.declare_variable(name, location)
+        self._declare_imported_name(name, location, origin)
 
     def register_imported_variable(
         self, name: str, location: SourceLocation, *, constant: bool
@@ -1156,11 +1169,11 @@ class SemanticAnalyzer:
             self._scope.constants.discard(name)
 
     def register_imported_struct(
-        self, name: str, field_count: int, location: SourceLocation
+        self, name: str, field_count: int, location: SourceLocation, *, origin: str = ""
     ) -> None:
         """Register an imported struct in the global scope."""
-        self._scope.declare_function(name, field_count, location)
-        self._scope.variables[name] = location
+        if self._declare_imported_name(name, location, origin, arity=field_count):
+            self._scope.variables[name] = location
 
     def register_imported_class(
         self,
@@ -1170,21 +1183,47 @@ class SemanticAnalyzer:
         location: SourceLocation,
         *,
         fields: list[str] | None = None,
+        origin: str = "",
     ) -> None:
         """Register an imported class in the global scope."""
-        self._scope.declare_function(name, field_count, location)
-        self._scope.variables[name] = location
+        if self._declare_imported_name(name, location, origin, arity=field_count):
+            self._scope.variables[name] = location
         # Register method arities so _visit_method_call can validate calls
         self._class_methods[name] = dict(method_arities)
         if fields is not None:
             self._class_fields[name] = list(fields)
 
     def register_imported_enum(
-        self, name: str, variants: list[str], location: SourceLocation
+        self, name: str, variants: list[str], location: SourceLocation, *, origin: str = ""
     ) -> None:
         """Register an imported enum in the global scope."""
-        self._scope.declare_variable(name, location)
+        self._declare_imported_name(name, location, origin)
         self._enums[name] = list(variants)
+
+    def _declare_imported_name(
+        self,
+        name: str,
+        location: SourceLocation,
+        origin: str,
+        *,
+        arity: Arity | None = None,
+    ) -> bool:
+        """Declare an imported *name* (a function if *arity* is given, else a variable).
+
+        Return False, declaring nothing, if *name* was already imported
+        from the same *origin*: it is the very same thing, so bringing it
+        in again is harmless. Otherwise declare it (raising if the name
+        is already taken) and return True.
+        """
+        if origin and self._import_origins.get(name) == origin:
+            return False
+        if arity is None:
+            self._scope.declare_variable(name, location)
+        else:
+            self._scope.declare_function(name, arity, location)
+        if origin:
+            self._import_origins[name] = origin
+        return True
 
     def register_imported_class_parent(
         self, name: str, parent: str, parent_fields: list[str]

@@ -9,6 +9,7 @@ multiple errors be gathered and reported together.
 
 from collections.abc import Iterator
 from dataclasses import dataclass
+from typing import override
 
 
 @dataclass(frozen=True)
@@ -37,15 +38,28 @@ class PebbleError(Exception):
         message: Human-readable description of the error.
         line: 1-based line number where the error occurred.
         column: 1-based column number where the error occurred.
+        module: The imported file the error is in (its line and column
+            are in that file), or ``""`` for the program being run.
+        module_source: The text of that imported file, so its line can be
+            shown, or ``""`` if the error is not from checking an
+            imported file.
 
     """
 
-    def __init__(self, message: str, *, line: int, column: int) -> None:
+    def __init__(self, message: str, *, line: int, column: int, module: str = "") -> None:
         """Create a PebbleError with location information."""
         self.message = message
         self.line = line
         self.column = column
+        self.module = module
+        self.module_source = ""
         super().__init__(f"{message} at line {line}, column {column}")
+
+    @override
+    def __str__(self) -> str:
+        """Return the message and where it happened, naming the file if it was imported."""
+        where = f" in {self.module}" if self.module else ""
+        return f"{self.message} at line {self.line}, column {self.column}{where}"
 
 
 class LexerError(PebbleError):
@@ -81,8 +95,7 @@ class PebbleRuntimeError(PebbleError):
     ) -> None:
         """Create a runtime error with optional traceback."""
         self.traceback: list[TraceEntry] = traceback if traceback is not None else []
-        self.module = module
-        super().__init__(message, line=line, column=column)
+        super().__init__(message, line=line, column=column, module=module)
 
 
 class PebbleImportError(PebbleError):
@@ -117,6 +130,23 @@ def format_error(source: str, *, line: int, column: int, message: str) -> str:
     caret = " " * (len(prefix) + max(column, 1) - 1) + "^"
 
     return f"{prefix}{source_line}\n{caret}\n{message}"
+
+
+def format_module_error(error: PebbleError) -> str:
+    """Format an error found while checking an imported file, against that file.
+
+    The first line names the file, so you know which file the line
+    number belongs to::
+
+        In tools.pbl:
+        4 | let y = undefined_name
+                    ^
+        Undeclared variable 'undefined_name'
+    """
+    shown = format_error(
+        error.module_source, line=error.line, column=error.column, message=error.message
+    )
+    return f"In {error.module}:\n{shown}"
 
 
 def format_traceback(error: PebbleRuntimeError) -> str:

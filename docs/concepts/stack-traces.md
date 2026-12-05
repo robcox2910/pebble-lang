@@ -132,6 +132,19 @@ Your program called `split_bill()` on its line 3; `split_bill` called
 of `tools.pbl`. A mistake in a module's own top-level code shows up as
 `in <module>`, because that code runs when the module is first imported.
 
+Some mistakes Pebble finds before anything runs, such as a misspelt
+name. Those don't get a traceback, because nothing has been called yet.
+If the mistake is in an imported file, Pebble names the file on the
+first line and shows that file's own line. With `divid` typed instead
+of `divide` on line 6 of `tools.pbl`:
+
+```
+In tools.pbl:
+6 |   return divid(30, 0)
+             ^
+Undeclared function 'divid'
+```
+
 ## Try/Catch and Stack Traces
 
 When you catch an error with `try/catch`, the stack trace doesn't

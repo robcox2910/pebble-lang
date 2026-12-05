@@ -32,7 +32,7 @@ from pebble.ast_nodes import (
 from pebble.builtins import Value
 from pebble.bytecode import CodeObject, ModuleImport
 from pebble.compiler import Compiler
-from pebble.errors import PebbleImportError
+from pebble.errors import PebbleError, PebbleImportError
 from pebble.lexer import Lexer
 from pebble.parser import Parser
 from pebble.stdlib import STDLIB_MODULES, StdlibHandler, StdlibModule
@@ -214,26 +214,27 @@ class ModuleResolver:
         """Resolve an ``import "path.pbl"`` or ``import "math"`` statement."""
         stdlib = self._modules.get(stmt.path)
         if stdlib is not None:
-            self._register_stdlib(stdlib, analyzer, stmt.location)
+            self._register_stdlib(stdlib, analyzer, stmt.location, origin=stmt.path)
             return
         resolved = self._compile_module(stmt.path, stmt.location)
+        origin = resolved.module
         # Register all exported names in analyzer scope
         for name, arity in resolved.exported_functions.items():
-            analyzer.register_imported_function(name, arity, stmt.location)
+            analyzer.register_imported_function(name, arity, stmt.location, origin=origin)
         for name, field_count in resolved.exported_structs.items():
-            analyzer.register_imported_struct(name, field_count, stmt.location)
+            analyzer.register_imported_struct(name, field_count, stmt.location, origin=origin)
         for name, field_count in resolved.exported_classes.items():
             method_arities = resolved.class_method_arities.get(name, {})
             fields = resolved.class_fields.get(name)
             analyzer.register_imported_class(
-                name, field_count, method_arities, stmt.location, fields=fields
+                name, field_count, method_arities, stmt.location, fields=fields, origin=origin
             )
             if name in resolved.class_parents:
                 analyzer.register_imported_class_parent(
                     name, resolved.class_parents[name], fields or []
                 )
         for name, variants in resolved.exported_enums.items():
-            analyzer.register_imported_enum(name, variants, stmt.location)
+            analyzer.register_imported_enum(name, variants, stmt.location, origin=origin)
         for name, constant in resolved.exported_variables.items():
             analyzer.register_imported_variable(name, stmt.location, constant=constant)
         self._import_plans[stmt.location] = ModuleImport(
@@ -249,6 +250,7 @@ class ModuleResolver:
             self._register_stdlib_selective(stdlib, stmt, analyzer)
             return
         resolved = self._compile_module(stmt.path, stmt.location)
+        origin = resolved.module
         variables: list[str] = []
         for name in stmt.names:
             if name in resolved.exported_variables:
@@ -257,16 +259,21 @@ class ModuleResolver:
                 variables.append(name)
             elif name in resolved.exported_functions:
                 arity = resolved.exported_functions[name]
-                analyzer.register_imported_function(name, arity, stmt.location)
+                analyzer.register_imported_function(name, arity, stmt.location, origin=origin)
             elif name in resolved.exported_structs:
                 field_count = resolved.exported_structs[name]
-                analyzer.register_imported_struct(name, field_count, stmt.location)
+                analyzer.register_imported_struct(name, field_count, stmt.location, origin=origin)
             elif name in resolved.exported_classes:
                 field_count = resolved.exported_classes[name]
                 method_arities = resolved.class_method_arities.get(name, {})
                 fields = resolved.class_fields.get(name)
                 analyzer.register_imported_class(
-                    name, field_count, method_arities, stmt.location, fields=fields
+                    name,
+                    field_count,
+                    method_arities,
+                    stmt.location,
+                    fields=fields,
+                    origin=origin,
                 )
                 if name in resolved.class_parents:
                     analyzer.register_imported_class_parent(
@@ -274,7 +281,7 @@ class ModuleResolver:
                     )
             elif name in resolved.exported_enums:
                 variants = resolved.exported_enums[name]
-                analyzer.register_imported_enum(name, variants, stmt.location)
+                analyzer.register_imported_enum(name, variants, stmt.location, origin=origin)
             else:
                 msg = f"Module '{stmt.path}' does not export '{name}'"
                 raise PebbleImportError(msg, line=stmt.location.line, column=stmt.location.column)
@@ -301,13 +308,15 @@ class ModuleResolver:
         module: StdlibModule,
         analyzer: SemanticAnalyzer,
         location: SourceLocation,
+        *,
+        origin: str,
     ) -> None:
         """Register all names from a stdlib module in *analyzer* and merge handlers."""
         for name, (arity, handler) in module.functions.items():
-            analyzer.register_imported_function(name, arity, location)
+            analyzer.register_imported_function(name, arity, location, origin=origin)
             self._merged_stdlib_handlers[name] = (arity, handler)
         for name, value in module.constants.items():
-            analyzer.register_imported_constant(name, location)
+            analyzer.register_imported_constant(name, location, origin=origin)
             self._merged_stdlib_constants[name] = value
 
     def _register_stdlib_selective(
@@ -320,10 +329,10 @@ class ModuleResolver:
         for name in stmt.names:
             if name in module.functions:
                 arity, handler = module.functions[name]
-                analyzer.register_imported_function(name, arity, stmt.location)
+                analyzer.register_imported_function(name, arity, stmt.location, origin=stmt.path)
                 self._merged_stdlib_handlers[name] = (arity, handler)
             elif name in module.constants:
-                analyzer.register_imported_constant(name, stmt.location)
+                analyzer.register_imported_constant(name, stmt.location, origin=stmt.path)
                 self._merged_stdlib_constants[name] = module.constants[name]
             else:
                 msg = f"Module '{stmt.path}' does not export '{name}'"
@@ -351,9 +360,9 @@ class ModuleResolver:
             msg = "Circular import: " + " -> ".join(step.name for step in loop)
             raise PebbleImportError(msg, line=location.line, column=location.column)
 
+        source = path.read_text()
         self._resolving.append(path)
         try:
-            source = path.read_text()
             tokens = Lexer(source).tokenize()
             program = Parser(tokens).parse()
 
@@ -437,10 +446,26 @@ class ModuleResolver:
                 stdlib_handlers=sub_resolver.merged_stdlib_handlers,
                 stdlib_constants=sub_resolver.merged_stdlib_constants,
             )
+        except PebbleError as exc:
+            _blame_module(exc, path, source)
+            raise
+        else:
             self._cache[path] = result
             return result
         finally:
             self._resolving.pop()
+
+
+def _blame_module(error: PebbleError, path: Path, source: str) -> None:
+    """Record that *error* is in the imported file at *path*, unless it already names a file.
+
+    An error deeper down (in a file *path* imports) already names its own
+    file, and that is the one to show, so it is left alone.
+    """
+    if error.module:
+        return
+    error.module = path.name
+    error.module_source = source
 
 
 # -- Extraction helpers -------------------------------------------------------
