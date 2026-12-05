@@ -40,6 +40,10 @@ Every Pebble error carries three pieces of information:
 2. **Line** -- Which line of your code has the problem
 3. **Column** -- Which column (character position) on that line
 
+If the mistake is in a file you [imported](modules.md), the error also
+remembers that file's name (its `module`), because the line and column
+are in that file, not in yours.
+
 ## The Caret Pointer
 
 When Pebble reports an error, it shows you the broken line from your source
@@ -60,6 +64,16 @@ Here's one from line 3 of a longer program:
 3 | print(x + )
               ^
 Unexpected token ')'
+```
+
+When the mistake is in an imported file, the first line names the file
+and the line shown comes from that file:
+
+```
+In settings.pbl:
+3 | let ratio = width / hieght
+                        ^
+Undeclared variable 'hieght'
 ```
 
 ## Collecting Multiple Errors
