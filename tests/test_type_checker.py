@@ -1,6 +1,6 @@
 """Tests for the static type checker — catch type mismatches before runtime.
 
-The type checker walks the analyzed AST and infers expression types,
+The type checker walks the analysed AST and infers expression types,
 raising ``SemanticError`` when an annotated target receives a value
 of an incompatible type.
 """
@@ -21,7 +21,7 @@ FIRST_INDEX = 0
 
 
 def _check(source: str) -> None:
-    """Lex, parse, analyze, and type-check *source*."""
+    """Lex, parse, analyse, and type-check *source*."""
     program, analyzer = analyze_with_context(source)
     type_check(program, analyzer=analyzer)
 

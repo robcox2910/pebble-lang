@@ -894,7 +894,7 @@ class Formatter:
                 raise TypeError(msg)
 
     def _format_binary_op(self, expr: BinaryOp) -> str:
-        """Format a binary operation with precedence-based parenthesization."""
+        """Format a binary operation with precedence-based parenthesisation."""
         left = self._format_expression(expr.left)
         right = self._format_expression(expr.right)
         my_prec = _OPERATOR_PRECEDENCE.get(expr.operator, 0)
@@ -902,7 +902,7 @@ class Formatter:
 
         if isinstance(expr.left, BinaryOp):
             left_prec = _OPERATOR_PRECEDENCE.get(expr.left.operator, 0)
-            # Parenthesize if child has lower precedence, OR if same
+            # Parenthesise if child has lower precedence, OR if same
             # precedence and the operator is right-associative (e.g.
             # (2**3)**4 must keep parens — without them it re-parses
             # as 2**(3**4)).
@@ -911,7 +911,7 @@ class Formatter:
 
         if isinstance(expr.right, BinaryOp):
             right_prec = _OPERATOR_PRECEDENCE.get(expr.right.operator, 0)
-            # Parenthesize if child has lower precedence, OR if same
+            # Parenthesise if child has lower precedence, OR if same
             # precedence and the operator is left-associative (e.g.
             # 1-(2+3) must keep parens — without them it re-parses
             # as 1-2+3 = (1-2)+3).

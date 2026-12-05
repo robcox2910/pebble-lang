@@ -189,7 +189,7 @@ struct Bad { x, x }       # Error: Duplicate field 'x'
 
 ## Practical Examples
 
-### RGB Color
+### RGB Colour
 
 ```pebble
 struct Color { r, g, b }

@@ -316,7 +316,7 @@ class SemanticAnalyzer:
     # -- Public API -----------------------------------------------------------
 
     def analyze(self, program: Program) -> Program:
-        """Analyze *program* and return it, ready for the compiler, if valid.
+        """Analyse *program* and return it, ready for the compiler, if valid.
 
         A ``let`` inside a block that hides an outer variable gets its own
         storage name (see :mod:`pebble._renames`), so the program that comes

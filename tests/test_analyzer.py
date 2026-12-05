@@ -50,7 +50,7 @@ class TestVariableScope:
         analyze("let a = 1\nlet b = a")
 
     def test_self_referencing_declaration_raises(self) -> None:
-        """Raise SemanticError when a variable references itself in its initializer."""
+        """Raise SemanticError when a variable references itself in its initialiser."""
         with pytest.raises(SemanticError, match="Undeclared variable 'x'"):
             analyze("let x = x")
 

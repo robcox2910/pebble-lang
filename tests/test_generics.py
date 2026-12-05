@@ -1,4 +1,4 @@
-"""Tests for generics: parameterized type annotations like List[Int] and Dict[String, Int].
+"""Tests for generics: parameterised type annotations like List[Int] and Dict[String, Int].
 
 Cover the full pipeline — AST node, parser, analyzer, compiler, VM runtime, resolver,
 and REPL.
@@ -134,7 +134,7 @@ class TestTypeAnnotationNode:
 
 
 class TestParserGenericTypes:
-    """Verify parser handles parameterized type annotations."""
+    """Verify parser handles parameterised type annotations."""
 
     def test_let_list_int(self) -> None:
         """``let x: List[Int] = [1]`` parses the type annotation."""
@@ -250,7 +250,7 @@ class TestParserGenericTypes:
 
 
 class TestAnalyzerGenericTypes:
-    """Verify the analyzer validates parameterized type annotations."""
+    """Verify the analyzer validates parameterised type annotations."""
 
     def test_valid_list_int(self) -> None:
         """List[Int] passes validation."""
@@ -316,7 +316,7 @@ class TestAnalyzerGenericTypes:
 
 
 class TestCompilerGenericTypes:
-    """Verify the compiler emits CHECK_TYPE with serialized generic types."""
+    """Verify the compiler emits CHECK_TYPE with serialised generic types."""
 
     def test_check_type_emitted_for_list_int(self) -> None:
         """CHECK_TYPE operand is 'List[Int]' for a List[Int] annotation."""
@@ -347,7 +347,7 @@ class TestCompilerGenericTypes:
         assert fn.return_type == TypeAnnotation(name="List", params=[TypeAnnotation(name="Int")])
 
     def test_struct_field_types_stored(self) -> None:
-        """Struct field types store serialized TypeAnnotation string."""
+        """Struct field types store serialised TypeAnnotation string."""
         compiled = compile_source("struct S { items: List[Int] }")
         assert "S" in compiled.struct_field_types
         assert compiled.struct_field_types["S"]["items"] == "List[Int]"

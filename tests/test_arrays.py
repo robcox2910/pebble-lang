@@ -1,6 +1,6 @@
 """Tests for arrays / lists (Phase 12).
 
-Cover lexer tokenization, parser AST construction, analyzer validation,
+Cover lexer tokenisation, parser AST construction, analyzer validation,
 compiler bytecode generation, and VM execution of array operations.
 """
 
@@ -47,18 +47,18 @@ def _parse_expr(source: str) -> Expression:
 
 
 class TestLexerBrackets:
-    """Verify ``[`` and ``]`` tokenize correctly."""
+    """Verify ``[`` and ``]`` tokenise correctly."""
 
     def test_left_bracket(self) -> None:
-        """``[`` tokenizes as LEFT_BRACKET."""
+        """``[`` tokenises as LEFT_BRACKET."""
         assert _kinds("[") == [TokenKind.LEFT_BRACKET]
 
     def test_right_bracket(self) -> None:
-        """``]`` tokenizes as RIGHT_BRACKET."""
+        """``]`` tokenises as RIGHT_BRACKET."""
         assert _kinds("]") == [TokenKind.RIGHT_BRACKET]
 
     def test_array_literal_tokens(self) -> None:
-        """``[1, 2, 3]`` tokenizes correctly."""
+        """``[1, 2, 3]`` tokenises correctly."""
         assert _kinds("[1, 2, 3]") == [
             TokenKind.LEFT_BRACKET,
             TokenKind.INTEGER,

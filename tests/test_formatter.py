@@ -1,7 +1,7 @@
 """Tests for the Pebble code formatter.
 
 Cover comment extraction, literal formatting, operator spacing,
-parenthesization, control flow, functions, data structures, structs,
+parenthesisation, control flow, functions, data structures, structs,
 classes, enums, match/case, try/catch, imports, comment interleaving,
 idempotency, and edge cases.
 """
@@ -98,11 +98,11 @@ class TestFormatterLiterals:
             assert line == line.rstrip()
 
 
-# -- Cycle 3: Operators, print, parenthesization ------------------------------
+# -- Cycle 3: Operators, print, parenthesisation ------------------------------
 
 
 class TestFormatterOperators:
-    """Verify operator formatting and parenthesization."""
+    """Verify operator formatting and parenthesisation."""
 
     def test_binary_op_spacing(self) -> None:
         """Binary operators get spaces around them."""

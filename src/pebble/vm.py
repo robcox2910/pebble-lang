@@ -1669,12 +1669,12 @@ class VirtualMachine:
         For ``List[T]``, check that every element matches ``T``.
         For ``Dict[K, V]``, check that every key matches ``K`` and every value
         matches ``V``.  Nested annotations are validated recursively.
-        Empty containers pass any parameterized check.
+        Empty containers pass any parameterised check.
         """
         name = annotation.name
         params = annotation.params
 
-        # Simple (non-parameterized) type — delegate to the flat checker
+        # Simple (non-parameterised) type — delegate to the flat checker
         if not params:
             return VirtualMachine._matches_type(value, name)
 
@@ -1696,7 +1696,7 @@ class VirtualMachine:
                 for k, v in value.items()
             )
 
-        # Unknown parameterized type — fall back to base type check only
+        # Unknown parameterised type — fall back to base type check only
         return VirtualMachine._matches_type(value, name)
 
     def _check_type_annotation(self, value: Value, annotation: TypeAnnotation) -> None:

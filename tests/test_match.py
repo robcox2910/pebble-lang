@@ -51,7 +51,7 @@ def _parse(source: str) -> list[object]:
 
 
 class TestMatchLexer:
-    """Verify match and case tokenize as keywords."""
+    """Verify match and case tokenise as keywords."""
 
     def test_match_keyword_token(self) -> None:
         """Verify 'match' produces a MATCH token."""

@@ -322,7 +322,7 @@ class ModuleResolver:
             sub_analyzer = SemanticAnalyzer()
             sub_resolver.resolve_imports(program, sub_analyzer)
 
-            # Analyze and compile
+            # Analyse and compile
             analyzed = sub_analyzer.analyze(program)
             _check_module_globals(sub_analyzer, import_path, location)
             compiled = Compiler(

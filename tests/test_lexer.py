@@ -38,22 +38,22 @@ NINTH_COLUMN = 9
 
 
 class TestLexerIntegers:
-    """Verify tokenization of integer literals."""
+    """Verify tokenisation of integer literals."""
 
     def test_single_digit(self) -> None:
-        """Verify a single digit is tokenized as INTEGER."""
+        """Verify a single digit is tokenised as INTEGER."""
         assert _kind_value_pairs("5") == [(TokenKind.INTEGER, "5")]
 
     def test_multi_digit(self) -> None:
-        """Verify a multi-digit number is tokenized as INTEGER."""
+        """Verify a multi-digit number is tokenised as INTEGER."""
         assert _kind_value_pairs("42") == [(TokenKind.INTEGER, "42")]
 
     def test_zero(self) -> None:
-        """Verify zero is tokenized as INTEGER."""
+        """Verify zero is tokenised as INTEGER."""
         assert _kind_value_pairs("0") == [(TokenKind.INTEGER, "0")]
 
     def test_large_number(self) -> None:
-        """Verify a large number is tokenized as INTEGER."""
+        """Verify a large number is tokenised as INTEGER."""
         assert _kind_value_pairs("123456") == [(TokenKind.INTEGER, "123456")]
 
     @pytest.mark.parametrize("source", ["²", "1²"])
@@ -64,14 +64,14 @@ class TestLexerIntegers:
 
 
 class TestLexerStrings:
-    """Verify tokenization of string literals."""
+    """Verify tokenisation of string literals."""
 
     def test_simple_string(self) -> None:
-        """Verify a simple double-quoted string is tokenized."""
+        """Verify a simple double-quoted string is tokenised."""
         assert _kind_value_pairs('"hello"') == [(TokenKind.STRING, "hello")]
 
     def test_empty_string(self) -> None:
-        """Verify an empty string is tokenized."""
+        """Verify an empty string is tokenised."""
         assert _kind_value_pairs('""') == [(TokenKind.STRING, "")]
 
     def test_string_with_spaces(self) -> None:
@@ -79,7 +79,7 @@ class TestLexerStrings:
         assert _kind_value_pairs('"hello world"') == [(TokenKind.STRING, "hello world")]
 
     def test_string_with_digits(self) -> None:
-        """Verify a string containing digits is tokenized as STRING."""
+        """Verify a string containing digits is tokenised as STRING."""
         assert _kind_value_pairs('"abc123"') == [(TokenKind.STRING, "abc123")]
 
     def test_string_with_newline(self) -> None:
@@ -133,14 +133,14 @@ class TestLexerStrings:
 
 
 class TestLexerIdentifiersAndKeywords:
-    """Verify tokenization of identifiers and keyword recognition."""
+    """Verify tokenisation of identifiers and keyword recognition."""
 
     def test_simple_identifier(self) -> None:
-        """Verify a simple name is tokenized as IDENTIFIER."""
+        """Verify a simple name is tokenised as IDENTIFIER."""
         assert _kind_value_pairs("foo") == [(TokenKind.IDENTIFIER, "foo")]
 
     def test_identifier_with_underscore(self) -> None:
-        """Verify underscored names are tokenized as IDENTIFIER."""
+        """Verify underscored names are tokenised as IDENTIFIER."""
         assert _kind_value_pairs("my_var") == [(TokenKind.IDENTIFIER, "my_var")]
 
     def test_identifier_starting_with_underscore(self) -> None:
@@ -152,72 +152,72 @@ class TestLexerIdentifiersAndKeywords:
         assert _kind_value_pairs("x1") == [(TokenKind.IDENTIFIER, "x1")]
 
     def test_keyword_let(self) -> None:
-        """Verify 'let' is tokenized as LET keyword."""
+        """Verify 'let' is tokenised as LET keyword."""
         assert _kinds("let") == [TokenKind.LET]
 
     def test_keyword_if(self) -> None:
-        """Verify 'if' is tokenized as IF keyword."""
+        """Verify 'if' is tokenised as IF keyword."""
         assert _kinds("if") == [TokenKind.IF]
 
     def test_keyword_else(self) -> None:
-        """Verify 'else' is tokenized as ELSE keyword."""
+        """Verify 'else' is tokenised as ELSE keyword."""
         assert _kinds("else") == [TokenKind.ELSE]
 
     def test_keyword_while(self) -> None:
-        """Verify 'while' is tokenized as WHILE keyword."""
+        """Verify 'while' is tokenised as WHILE keyword."""
         assert _kinds("while") == [TokenKind.WHILE]
 
     def test_keyword_for(self) -> None:
-        """Verify 'for' is tokenized as FOR keyword."""
+        """Verify 'for' is tokenised as FOR keyword."""
         assert _kinds("for") == [TokenKind.FOR]
 
     def test_keyword_in(self) -> None:
-        """Verify 'in' is tokenized as IN keyword."""
+        """Verify 'in' is tokenised as IN keyword."""
         assert _kinds("in") == [TokenKind.IN]
 
     def test_keyword_fn(self) -> None:
-        """Verify 'fn' is tokenized as FN keyword."""
+        """Verify 'fn' is tokenised as FN keyword."""
         assert _kinds("fn") == [TokenKind.FN]
 
     def test_keyword_return(self) -> None:
-        """Verify 'return' is tokenized as RETURN keyword."""
+        """Verify 'return' is tokenised as RETURN keyword."""
         assert _kinds("return") == [TokenKind.RETURN]
 
     def test_keyword_true(self) -> None:
-        """Verify 'true' is tokenized as TRUE keyword."""
+        """Verify 'true' is tokenised as TRUE keyword."""
         assert _kinds("true") == [TokenKind.TRUE]
 
     def test_keyword_false(self) -> None:
-        """Verify 'false' is tokenized as FALSE keyword."""
+        """Verify 'false' is tokenised as FALSE keyword."""
         assert _kinds("false") == [TokenKind.FALSE]
 
     def test_keyword_and(self) -> None:
-        """Verify 'and' is tokenized as AND keyword."""
+        """Verify 'and' is tokenised as AND keyword."""
         assert _kinds("and") == [TokenKind.AND]
 
     def test_keyword_or(self) -> None:
-        """Verify 'or' is tokenized as OR keyword."""
+        """Verify 'or' is tokenised as OR keyword."""
         assert _kinds("or") == [TokenKind.OR]
 
     def test_keyword_not(self) -> None:
-        """Verify 'not' is tokenized as NOT keyword."""
+        """Verify 'not' is tokenised as NOT keyword."""
         assert _kinds("not") == [TokenKind.NOT]
 
     def test_keyword_break(self) -> None:
-        """Verify 'break' is tokenized as BREAK keyword."""
+        """Verify 'break' is tokenised as BREAK keyword."""
         assert _kinds("break") == [TokenKind.BREAK]
 
     def test_keyword_continue(self) -> None:
-        """Verify 'continue' is tokenized as CONTINUE keyword."""
+        """Verify 'continue' is tokenised as CONTINUE keyword."""
         assert _kinds("continue") == [TokenKind.CONTINUE]
 
     def test_break_cannot_be_identifier(self) -> None:
-        """Verify 'break' is reserved and tokenizes as BREAK, not IDENTIFIER."""
+        """Verify 'break' is reserved and tokenises as BREAK, not IDENTIFIER."""
         tokens = Lexer("break").tokenize()
         assert tokens[0].kind == TokenKind.BREAK
 
     def test_continue_cannot_be_identifier(self) -> None:
-        """Verify 'continue' is reserved and tokenizes as CONTINUE, not IDENTIFIER."""
+        """Verify 'continue' is reserved and tokenises as CONTINUE, not IDENTIFIER."""
         tokens = Lexer("continue").tokenize()
         assert tokens[0].kind == TokenKind.CONTINUE
 
@@ -231,82 +231,82 @@ class TestLexerIdentifiersAndKeywords:
 
 
 class TestLexerOperators:
-    """Verify tokenization of operators."""
+    """Verify tokenisation of operators."""
 
     def test_plus(self) -> None:
-        """Verify '+' is tokenized as PLUS."""
+        """Verify '+' is tokenised as PLUS."""
         assert _kind_value_pairs("+") == [(TokenKind.PLUS, "+")]
 
     def test_minus(self) -> None:
-        """Verify '-' is tokenized as MINUS."""
+        """Verify '-' is tokenised as MINUS."""
         assert _kind_value_pairs("-") == [(TokenKind.MINUS, "-")]
 
     def test_star(self) -> None:
-        """Verify '*' is tokenized as STAR."""
+        """Verify '*' is tokenised as STAR."""
         assert _kind_value_pairs("*") == [(TokenKind.STAR, "*")]
 
     def test_slash(self) -> None:
-        """Verify '/' is tokenized as SLASH."""
+        """Verify '/' is tokenised as SLASH."""
         assert _kind_value_pairs("/") == [(TokenKind.SLASH, "/")]
 
     def test_percent(self) -> None:
-        """Verify '%' is tokenized as PERCENT."""
+        """Verify '%' is tokenised as PERCENT."""
         assert _kind_value_pairs("%") == [(TokenKind.PERCENT, "%")]
 
 
 class TestLexerComparisons:
-    """Verify tokenization of comparison operators."""
+    """Verify tokenisation of comparison operators."""
 
     def test_equal_equal(self) -> None:
-        """Verify '==' is tokenized as EQUAL_EQUAL."""
+        """Verify '==' is tokenised as EQUAL_EQUAL."""
         assert _kind_value_pairs("==") == [(TokenKind.EQUAL_EQUAL, "==")]
 
     def test_bang_equal(self) -> None:
-        """Verify '!=' is tokenized as BANG_EQUAL."""
+        """Verify '!=' is tokenised as BANG_EQUAL."""
         assert _kind_value_pairs("!=") == [(TokenKind.BANG_EQUAL, "!=")]
 
     def test_less(self) -> None:
-        """Verify '<' is tokenized as LESS."""
+        """Verify '<' is tokenised as LESS."""
         assert _kind_value_pairs("<") == [(TokenKind.LESS, "<")]
 
     def test_less_equal(self) -> None:
-        """Verify '<=' is tokenized as LESS_EQUAL."""
+        """Verify '<=' is tokenised as LESS_EQUAL."""
         assert _kind_value_pairs("<=") == [(TokenKind.LESS_EQUAL, "<=")]
 
     def test_greater(self) -> None:
-        """Verify '>' is tokenized as GREATER."""
+        """Verify '>' is tokenised as GREATER."""
         assert _kind_value_pairs(">") == [(TokenKind.GREATER, ">")]
 
     def test_greater_equal(self) -> None:
-        """Verify '>=' is tokenized as GREATER_EQUAL."""
+        """Verify '>=' is tokenised as GREATER_EQUAL."""
         assert _kind_value_pairs(">=") == [(TokenKind.GREATER_EQUAL, ">=")]
 
     def test_single_equal(self) -> None:
-        """Verify '=' is tokenized as EQUAL (assignment, not comparison)."""
+        """Verify '=' is tokenised as EQUAL (assignment, not comparison)."""
         assert _kind_value_pairs("=") == [(TokenKind.EQUAL, "=")]
 
 
 class TestLexerDelimiters:
-    """Verify tokenization of delimiters."""
+    """Verify tokenisation of delimiters."""
 
     def test_left_paren(self) -> None:
-        """Verify '(' is tokenized as LEFT_PAREN."""
+        """Verify '(' is tokenised as LEFT_PAREN."""
         assert _kind_value_pairs("(") == [(TokenKind.LEFT_PAREN, "(")]
 
     def test_right_paren(self) -> None:
-        """Verify ')' is tokenized as RIGHT_PAREN."""
+        """Verify ')' is tokenised as RIGHT_PAREN."""
         assert _kind_value_pairs(")") == [(TokenKind.RIGHT_PAREN, ")")]
 
     def test_left_brace(self) -> None:
-        """Verify '{' is tokenized as LEFT_BRACE."""
+        """Verify '{' is tokenised as LEFT_BRACE."""
         assert _kind_value_pairs("{") == [(TokenKind.LEFT_BRACE, "{")]
 
     def test_right_brace(self) -> None:
-        """Verify '}' is tokenized as RIGHT_BRACE."""
+        """Verify '}' is tokenised as RIGHT_BRACE."""
         assert _kind_value_pairs("}") == [(TokenKind.RIGHT_BRACE, "}")]
 
     def test_comma(self) -> None:
-        """Verify ',' is tokenized as COMMA."""
+        """Verify ',' is tokenised as COMMA."""
         assert _kind_value_pairs(",") == [(TokenKind.COMMA, ",")]
 
 
@@ -364,7 +364,7 @@ class TestLexerComments:
         assert _kinds("42 # the answer") == [TokenKind.INTEGER]
 
     def test_code_after_comment_line(self) -> None:
-        """Verify code on the next line after a comment is tokenized."""
+        """Verify code on the next line after a comment is tokenised."""
         assert _kinds("# comment\n42") == [TokenKind.INTEGER]
 
     def test_comment_between_code_lines(self) -> None:
@@ -478,32 +478,32 @@ class TestLexerEdgeCases:
     """Verify edge-case inputs are handled correctly."""
 
     def test_leading_zero_integer(self) -> None:
-        """Verify '007' is tokenized as a single INTEGER."""
+        """Verify '007' is tokenised as a single INTEGER."""
         assert _kind_value_pairs("007") == [(TokenKind.INTEGER, "007")]
 
     def test_triple_equals_splits_correctly(self) -> None:
-        """Verify '===' is tokenized as EQUAL_EQUAL + EQUAL."""
+        """Verify '===' is tokenised as EQUAL_EQUAL + EQUAL."""
         assert _kind_value_pairs("===") == [
             (TokenKind.EQUAL_EQUAL, "=="),
             (TokenKind.EQUAL, "="),
         ]
 
     def test_bang_equal_equal_splits_correctly(self) -> None:
-        """Verify '!==' is tokenized as BANG_EQUAL + EQUAL."""
+        """Verify '!==' is tokenised as BANG_EQUAL + EQUAL."""
         assert _kind_value_pairs("!==") == [
             (TokenKind.BANG_EQUAL, "!="),
             (TokenKind.EQUAL, "="),
         ]
 
     def test_less_equal_equal_splits_correctly(self) -> None:
-        """Verify '<==' is tokenized as LESS_EQUAL + EQUAL."""
+        """Verify '<==' is tokenised as LESS_EQUAL + EQUAL."""
         assert _kind_value_pairs("<==") == [
             (TokenKind.LESS_EQUAL, "<="),
             (TokenKind.EQUAL, "="),
         ]
 
     def test_greater_equal_equal_splits_correctly(self) -> None:
-        """Verify '>==' is tokenized as GREATER_EQUAL + EQUAL."""
+        """Verify '>==' is tokenised as GREATER_EQUAL + EQUAL."""
         assert _kind_value_pairs(">==") == [
             (TokenKind.GREATER_EQUAL, ">="),
             (TokenKind.EQUAL, "="),
@@ -533,10 +533,10 @@ class TestLexerEdgeCases:
 
 
 class TestLexerCompoundExpressions:
-    """Verify tokenization of realistic multi-token expressions."""
+    """Verify tokenisation of realistic multi-token expressions."""
 
     def test_let_declaration(self) -> None:
-        """Verify 'let x = 42' tokenizes with correct kinds and values."""
+        """Verify 'let x = 42' tokenises with correct kinds and values."""
         assert _kind_value_pairs("let x = 42") == [
             (TokenKind.LET, "let"),
             (TokenKind.IDENTIFIER, "x"),
@@ -545,7 +545,7 @@ class TestLexerCompoundExpressions:
         ]
 
     def test_arithmetic_expression(self) -> None:
-        """Verify '1 + 2 * 3' tokenizes correctly."""
+        """Verify '1 + 2 * 3' tokenises correctly."""
         assert _kinds("1 + 2 * 3") == [
             TokenKind.INTEGER,
             TokenKind.PLUS,
@@ -555,7 +555,7 @@ class TestLexerCompoundExpressions:
         ]
 
     def test_function_call(self) -> None:
-        """Verify 'print(x)' tokenizes correctly."""
+        """Verify 'print(x)' tokenises correctly."""
         assert _kinds("print(x)") == [
             TokenKind.IDENTIFIER,
             TokenKind.LEFT_PAREN,
@@ -564,7 +564,7 @@ class TestLexerCompoundExpressions:
         ]
 
     def test_comparison_expression(self) -> None:
-        """Verify 'x >= 10' tokenizes correctly."""
+        """Verify 'x >= 10' tokenises correctly."""
         assert _kinds("x >= 10") == [
             TokenKind.IDENTIFIER,
             TokenKind.GREATER_EQUAL,
@@ -572,7 +572,7 @@ class TestLexerCompoundExpressions:
         ]
 
     def test_if_block(self) -> None:
-        """Verify a multi-line if block tokenizes correctly."""
+        """Verify a multi-line if block tokenises correctly."""
         source = "if x > 0 {\n    print(x)\n}"
         assert _kinds(source) == [
             TokenKind.IF,
@@ -590,7 +590,7 @@ class TestLexerCompoundExpressions:
         ]
 
     def test_function_definition(self) -> None:
-        """Verify 'fn add(a, b) {' tokenizes correctly."""
+        """Verify 'fn add(a, b) {' tokenises correctly."""
         assert _kinds("fn add(a, b) {") == [
             TokenKind.FN,
             TokenKind.IDENTIFIER,
@@ -603,7 +603,7 @@ class TestLexerCompoundExpressions:
         ]
 
     def test_logical_expression(self) -> None:
-        """Verify 'x > 0 and not done' tokenizes correctly."""
+        """Verify 'x > 0 and not done' tokenises correctly."""
         assert _kinds("x > 0 and not done") == [
             TokenKind.IDENTIFIER,
             TokenKind.GREATER,
@@ -614,7 +614,7 @@ class TestLexerCompoundExpressions:
         ]
 
     def test_string_in_expression(self) -> None:
-        """Verify 'let msg = "hi"' tokenizes correctly."""
+        """Verify 'let msg = "hi"' tokenises correctly."""
         assert _kinds('let msg = "hi"') == [
             TokenKind.LET,
             TokenKind.IDENTIFIER,
@@ -623,7 +623,7 @@ class TestLexerCompoundExpressions:
         ]
 
     def test_multiline_program(self) -> None:
-        """Verify a multi-line program tokenizes correctly."""
+        """Verify a multi-line program tokenises correctly."""
         source = "let x = 1\nlet y = 2\nprint(x + y)"
         assert _kinds(source) == [
             TokenKind.LET,

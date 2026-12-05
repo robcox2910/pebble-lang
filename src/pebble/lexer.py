@@ -71,7 +71,7 @@ class Lexer:
     # -- Public API -----------------------------------------------------------
 
     def tokenize(self) -> list[Token]:
-        """Tokenize the entire source and return the token list.
+        """Tokenise the entire source and return the token list.
 
         The list always ends with an ``EOF`` token.
 

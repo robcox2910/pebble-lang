@@ -18,14 +18,14 @@ from pebble.vm import VirtualMachine
 
 
 def analyze(source: str) -> Program:
-    """Lex, parse, and analyze *source*, returning the analyzed program."""
+    """Lex, parse, and analyse *source*, returning the analysed program."""
     tokens = Lexer(source).tokenize()
     program = Parser(tokens).parse()
     return SemanticAnalyzer().analyze(program)
 
 
 def analyze_with_context(source: str) -> tuple[Program, SemanticAnalyzer]:
-    """Lex, parse, and analyze *source*, returning program and analyzer."""
+    """Lex, parse, and analyse *source*, returning program and analyzer."""
     tokens = Lexer(source).tokenize()
     program = Parser(tokens).parse()
     analyzer = SemanticAnalyzer()
@@ -34,7 +34,7 @@ def analyze_with_context(source: str) -> tuple[Program, SemanticAnalyzer]:
 
 
 def type_check_source(source: str) -> None:
-    """Lex, parse, analyze, and type-check *source*."""
+    """Lex, parse, analyse, and type-check *source*."""
     tokens = Lexer(source).tokenize()
     program = Parser(tokens).parse()
     analyzer = SemanticAnalyzer()
@@ -43,7 +43,7 @@ def type_check_source(source: str) -> None:
 
 
 def compile_source(source: str) -> CompiledProgram:
-    """Full pipeline: lex, parse, analyze, type-check, compile."""
+    """Full pipeline: lex, parse, analyse, type-check, compile."""
     tokens = Lexer(source).tokenize()
     program = Parser(tokens).parse()
     analyzer = SemanticAnalyzer()
@@ -69,12 +69,12 @@ def compile_opcodes(source: str) -> list[OpCode]:
 
 
 def compile_source_optimized(source: str) -> CompiledProgram:
-    """Full pipeline with optimizer: lex, parse, analyze, compile, optimize."""
+    """Full pipeline with optimizer: lex, parse, analyse, compile, optimise."""
     return optimize(compile_source(source))
 
 
 def compile_instructions_optimized(source: str) -> list[Instruction]:
-    """Compile and optimize *source*, return the main code object's instructions."""
+    """Compile and optimise *source*, return the main code object's instructions."""
     return compile_source_optimized(source).main.instructions
 
 

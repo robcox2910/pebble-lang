@@ -25,7 +25,7 @@ from pebble.tokens import SourceLocation
 class TypeAnnotation:
     """A structured type annotation like ``Int``, ``List[Int]``, or ``Dict[String, Int]``.
 
-    Simple types have an empty params list. Parameterized types carry
+    Simple types have an empty params list. Parameterised types carry
     recursive ``TypeAnnotation`` children — ``List[Int]`` becomes
     ``TypeAnnotation(name="List", params=[TypeAnnotation(name="Int")])``.
     """
@@ -34,7 +34,7 @@ class TypeAnnotation:
     params: list[TypeAnnotation] = field(default_factory=lambda: [])
 
     def __str__(self) -> str:
-        """Serialize to a human-readable string like ``List[Int]``."""
+        """Serialise to a human-readable string like ``List[Int]``."""
         if not self.params:
             return self.name
         inner = ", ".join(str(p) for p in self.params)
@@ -42,7 +42,7 @@ class TypeAnnotation:
 
     @classmethod
     def from_string(cls, s: str) -> TypeAnnotation:
-        """Parse a serialized string like ``List[Int]`` back to a TypeAnnotation."""
+        """Parse a serialised string like ``List[Int]`` back to a TypeAnnotation."""
         bracket = s.find("[")
         if bracket == -1:
             return cls(name=s)

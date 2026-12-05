@@ -1,6 +1,6 @@
 """Post-compilation bytecode optimizer for Pebble.
 
-Apply peephole optimization passes to a :class:`~pebble.bytecode.CompiledProgram`
+Apply peephole optimisation passes to a :class:`~pebble.bytecode.CompiledProgram`
 after the compiler has emitted bytecode and before the VM executes it.
 
 Current passes:
@@ -158,7 +158,7 @@ _UNARY_FOLDERS: dict[OpCode, tuple[_TypeSpec, object]] = {
 
 
 def optimize(program: CompiledProgram) -> CompiledProgram:
-    """Apply all optimization passes to every CodeObject in *program*."""
+    """Apply all optimisation passes to every CodeObject in *program*."""
     optimized_main = _optimize_code_object(program.main)
     optimized_functions = {
         name: _optimize_code_object(code) for name, code in program.functions.items()
@@ -180,7 +180,7 @@ def optimize(program: CompiledProgram) -> CompiledProgram:
 
 
 def _optimize_code_object(code: CodeObject) -> CodeObject:
-    """Apply all passes to a single CodeObject, returning the optimized copy."""
+    """Apply all passes to a single CodeObject, returning the optimised copy."""
     instructions = list(code.instructions)
     constants: list[int | float | str | bool | None] = list(code.constants)
 

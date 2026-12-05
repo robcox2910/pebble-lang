@@ -79,7 +79,7 @@ class TestDunderAnalyzer:
     """Verify the analyzer validates dunder method arities."""
 
     def _analyze(self, source: str) -> SemanticAnalyzer:
-        """Parse and analyze source, return the analyzer."""
+        """Parse and analyse source, return the analyzer."""
         tokens = Lexer(source).tokenize()
         program = Parser(tokens).parse()
         analyzer = SemanticAnalyzer()
