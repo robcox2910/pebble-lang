@@ -43,7 +43,7 @@ def apply_renames(program: Program, renames: Renames) -> Program:
     """Return *program* with the storage names in *renames* swapped in.
 
     Args:
-        program: The analyzed program.
+        program: The analysed program.
         renames: For each node to change (by ``id``), its new field values.
 
     Returns:

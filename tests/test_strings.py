@@ -46,14 +46,14 @@ def _parse_expr(source: str) -> Expression:
 
 
 class TestLexerDot:
-    """Verify ``.`` tokenizes as DOT."""
+    """Verify ``.`` tokenises as DOT."""
 
     def test_dot_token(self) -> None:
         """``.`` produces a DOT token."""
         assert _kinds(".") == [TokenKind.DOT]
 
     def test_identifier_dot_identifier(self) -> None:
-        """``x.upper`` tokenizes to IDENTIFIER, DOT, IDENTIFIER."""
+        """``x.upper`` tokenises to IDENTIFIER, DOT, IDENTIFIER."""
         assert _kinds("x.upper") == [
             TokenKind.IDENTIFIER,
             TokenKind.DOT,

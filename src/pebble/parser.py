@@ -493,7 +493,7 @@ class Parser:
     def _parse_type_annotation(self) -> TypeAnnotation:
         """Parse a type annotation like ``Int``, ``List[Int]``, or ``Dict[String, Int]``.
 
-        Recursively handles nested parameterized types such as
+        Recursively handles nested parameterised types such as
         ``List[List[Int]]`` or ``Dict[String, List[Float]]``.
         """
         with self._nested():

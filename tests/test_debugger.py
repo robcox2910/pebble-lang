@@ -94,7 +94,7 @@ class TestCommandParsing:
     """Verify command name and alias parsing."""
 
     def test_full_command_names(self) -> None:
-        """Each full command name is recognized."""
+        """Each full command name is recognised."""
         for cmd in DebuggerCommand:
             commands = f"{cmd.value}\nquit\n"
             dbg_out, _ = debug_run_source("print(1)", commands)
@@ -127,7 +127,7 @@ class TestCommandParsing:
         assert prog_out == ""
 
     def test_unknown_command_reprompts(self) -> None:
-        """An unrecognized command prints an error and re-prompts."""
+        """An unrecognised command prints an error and re-prompts."""
         commands = "foobar\nquit\n"
         dbg_out, _ = debug_run_source("print(1)", commands)
         assert "Unknown command: foobar" in dbg_out

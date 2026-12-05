@@ -1,6 +1,6 @@
 """Tests for string interpolation (Phase 11).
 
-Cover lexer tokenization, parser AST construction, analyzer validation,
+Cover lexer tokenisation, parser AST construction, analyzer validation,
 compiler bytecode generation, and VM execution of interpolated strings.
 """
 
@@ -47,7 +47,7 @@ def _parse_expr(source: str) -> Expression:
     return Parser(tokens).parse_expression()
 
 
-# -- Cycle 1: Lexer tokenization ---------------------------------------------
+# -- Cycle 1: Lexer tokenisation ---------------------------------------------
 
 
 class TestLexerStringInterpolation:

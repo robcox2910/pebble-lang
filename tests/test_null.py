@@ -18,7 +18,7 @@ from tests.conftest import run_source
 
 
 def _tokens(source: str) -> list[tuple[TokenKind, str]]:
-    """Tokenize *source* and return ``(kind, value)`` pairs (no EOF)."""
+    """Tokenise *source* and return ``(kind, value)`` pairs (no EOF)."""
     tokens = Lexer(source).tokenize()
     return [(t.kind, t.value) for t in tokens if t.kind != TokenKind.EOF]
 

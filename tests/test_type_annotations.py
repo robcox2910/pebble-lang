@@ -500,7 +500,7 @@ class TestCompilerStoresMetadata:
 
 
 class TestVMCheckType:
-    """Verify CHECK_TYPE opcode runtime behavior."""
+    """Verify CHECK_TYPE opcode runtime behaviour."""
 
     def test_int_check_passes(self) -> None:
         """``let x: Int = 5`` succeeds."""

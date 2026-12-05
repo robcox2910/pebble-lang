@@ -1,6 +1,6 @@
 """Static type checker for the Pebble language.
 
-Walk the analyzed AST between semantic analysis and compilation to catch
+Walk the analysed AST between semantic analysis and compilation to catch
 type mismatches *before* the program runs.  Think of it as a spell-checker
 for types — it catches obvious mistakes early, but the runtime type checks
 remain as a safety net for dynamic values.
@@ -147,7 +147,7 @@ class _TypeEnv:
 
 
 class TypeChecker:
-    """Walk the analyzed AST and raise ``SemanticError`` on type mismatches.
+    """Walk the analysed AST and raise ``SemanticError`` on type mismatches.
 
     Usage::
 
@@ -533,5 +533,5 @@ def _wider_numeric(left: TypeAnnotation, right: TypeAnnotation) -> TypeAnnotatio
 
 
 def type_check(program: Program, *, analyzer: SemanticAnalyzer) -> None:
-    """Walk the analyzed AST and raise ``SemanticError`` on type mismatches."""
+    """Walk the analysed AST and raise ``SemanticError`` on type mismatches."""
     TypeChecker(program, analyzer=analyzer).check()

@@ -36,7 +36,7 @@ FIFTEEN = 15
 
 
 def _compile(source: str) -> CompiledProgram:
-    """Lex, parse, analyze, and compile *source*."""
+    """Lex, parse, analyse, and compile *source*."""
     tokens = Lexer(source).tokenize()
     program = Parser(tokens).parse()
     analyzer = SemanticAnalyzer()

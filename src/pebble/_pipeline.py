@@ -90,7 +90,7 @@ def run_program(
 
 
 def compile_program(source: str, *, modules: Mapping[str, StdlibModule], base_dir: Path) -> Program:
-    """Lex, parse, analyze, type-check, compile and optimize *source*.
+    """Lex, parse, analyse, type-check, compile and optimise *source*.
 
     Args:
         source: The Pebble program.

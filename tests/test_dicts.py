@@ -1,6 +1,6 @@
 """Tests for dictionaries / maps.
 
-Cover lexer tokenization, parser AST construction, analyzer validation,
+Cover lexer tokenisation, parser AST construction, analyzer validation,
 compiler bytecode generation, and VM execution of dictionary operations.
 """
 
@@ -44,7 +44,7 @@ def _parse_expr(source: str) -> Expression:
 
 
 class TestLexerColon:
-    """Verify ``:`` tokenizes as COLON."""
+    """Verify ``:`` tokenises as COLON."""
 
     def test_colon_token(self) -> None:
         """A bare ``:`` produces a COLON token."""

@@ -49,7 +49,7 @@ def _optimized_instructions(
     instructions: list[Instruction],
     constants: list[object] | None = None,
 ) -> list[Instruction]:
-    """Optimize and return the main code object's instructions."""
+    """Optimise and return the main code object's instructions."""
     return optimize(_make_program(instructions, constants)).main.instructions
 
 
@@ -57,7 +57,7 @@ def _optimized_constants(
     instructions: list[Instruction],
     constants: list[object] | None = None,
 ) -> list[int | float | str | bool | None]:
-    """Optimize and return the main code object's constant pool."""
+    """Optimise and return the main code object's constant pool."""
     return optimize(_make_program(instructions, constants)).main.constants
 
 
@@ -99,7 +99,7 @@ class TestOptimizeSkeleton:
         assert result.class_parents == {"Dog": "Animal"}
 
     def test_function_code_objects_optimized(self) -> None:
-        """Optimize function code objects, not just main."""
+        """Optimise function code objects, not just main."""
         main = CodeObject(name="<main>", instructions=[Instruction(OpCode.HALT)])
         func = CodeObject(
             name="add",
@@ -839,7 +839,7 @@ class TestEdgeCases:
         assert OpCode.ADD in opcodes
 
     def test_generator_code_object_optimized(self) -> None:
-        """Optimize CodeObjects with is_generator flag set."""
+        """Optimise CodeObjects with is_generator flag set."""
         gen = CodeObject(
             name="gen",
             is_generator=True,
@@ -862,7 +862,7 @@ class TestEdgeCases:
         assert OpCode.ADD not in opcodes
 
     def test_closure_code_object_optimized(self) -> None:
-        """Optimize CodeObjects with cell_variables set."""
+        """Optimise CodeObjects with cell_variables set."""
         closure = CodeObject(
             name="make_adder",
             cell_variables=["x"],
@@ -884,7 +884,7 @@ class TestEdgeCases:
         assert OpCode.ADD not in opcodes
 
     def test_empty_function_preserved(self) -> None:
-        """Optimize an empty function body (just RETURN) without crashing."""
+        """Optimise an empty function body (just RETURN) without crashing."""
         func = CodeObject(
             name="noop",
             instructions=[Instruction(OpCode.RETURN)],

@@ -212,7 +212,7 @@ class CompiledProgram:
     main: CodeObject
     functions: dict[str, CodeObject]
     structs: dict[str, list[str]] = field(default_factory=lambda: {})
-    struct_field_types: dict[str, dict[str, str]] = field(default_factory=lambda: {})  # serialized
+    struct_field_types: dict[str, dict[str, str]] = field(default_factory=lambda: {})  # serialised
     class_methods: dict[str, list[str]] = field(default_factory=lambda: {})
     enums: dict[str, list[str]] = field(default_factory=lambda: {})
     class_parents: dict[str, str] = field(default_factory=lambda: {})

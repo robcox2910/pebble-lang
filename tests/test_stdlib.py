@@ -244,7 +244,7 @@ class TestPopBuiltin:
 
 
 class TestAnalyzerBuiltins:
-    """Verify the analyzer recognizes all builtins."""
+    """Verify the analyzer recognises all builtins."""
 
     def test_push_arity_check(self) -> None:
         """push() with wrong arity raises SemanticError."""

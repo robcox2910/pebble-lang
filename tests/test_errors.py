@@ -58,7 +58,7 @@ class TestPebbleError:
 
 
 class TestErrorSubclasses:
-    """Verify the specialized error subclasses."""
+    """Verify the specialised error subclasses."""
 
     def test_lexer_error_is_pebble_error(self) -> None:
         """Verify LexerError is a PebbleError subclass."""

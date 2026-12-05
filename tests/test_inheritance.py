@@ -40,14 +40,14 @@ class TestInheritanceLexer:
         assert tokens[0].value == "super"
 
     def test_extends_in_context(self) -> None:
-        """Verify 'extends' tokenizes correctly inside a class definition."""
+        """Verify 'extends' tokenises correctly inside a class definition."""
         tokens = Lexer("class Dog extends Animal {}").tokenize()
         kinds = [t.kind for t in tokens]
         assert TokenKind.CLASS in kinds
         assert TokenKind.EXTENDS in kinds
 
     def test_super_in_context(self) -> None:
-        """Verify 'super' tokenizes correctly inside a method body."""
+        """Verify 'super' tokenises correctly inside a method body."""
         tokens = Lexer("super.speak()").tokenize()
         assert tokens[0].kind == TokenKind.SUPER
         assert tokens[1].kind == TokenKind.DOT
@@ -153,7 +153,7 @@ class TestInheritanceAnalyzer:
     """Verify semantic analysis of inheritance features."""
 
     def _analyze(self, source: str) -> SemanticAnalyzer:
-        """Parse and analyze source, return the analyzer."""
+        """Parse and analyse source, return the analyzer."""
         tokens = Lexer(source).tokenize()
         program = Parser(tokens).parse()
         analyzer = SemanticAnalyzer()
@@ -344,7 +344,7 @@ class TestInheritanceCompiler:
     """Verify the compiler handles inheritance correctly."""
 
     def _compile(self, source: str) -> tuple[Compiler, CompiledProgram]:
-        """Parse, analyze, compile source, return (compiler, compiled)."""
+        """Parse, analyse, compile source, return (compiler, compiled)."""
         tokens = Lexer(source).tokenize()
         program = Parser(tokens).parse()
         analyzer = SemanticAnalyzer()

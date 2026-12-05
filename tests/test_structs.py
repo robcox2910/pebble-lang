@@ -54,7 +54,7 @@ def _parse(source: str) -> list[object]:
 
 
 class TestStructToken:
-    """Verify struct tokenizes as a keyword."""
+    """Verify struct tokenises as a keyword."""
 
     def test_struct_keyword_token(self) -> None:
         """Verify 'struct' produces a STRUCT token."""

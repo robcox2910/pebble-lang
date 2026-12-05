@@ -30,7 +30,7 @@ Pebble runs a program through a long assembly line of stages (see the
 
 Make a new file called `tiny_pebble.py` and build it up as you go.
 
-## Step 1: Sort the characters into tokens
+## Step 1: Sort the Characters Into Tokens
 
 Think of the postal worker from the [lexer](concepts/lexer.md) page,
 sorting a sack of letters into labelled bins. Your lexer reads a line
@@ -121,7 +121,7 @@ except PebbleError as error:
 Pebble's own lexer gives exactly these kinds, values and columns for
 this line, and it complains about the `@` at column 11 too.
 
-## Step 2: Draw a tree
+## Step 2: Draw a Tree
 
 A list of tokens is flat, and a flat list can't say which sum to do
 first. In `2 + 3 * 4`, maths says you multiply before you add, so the
@@ -171,7 +171,7 @@ BinaryOp +
         IntegerLiteral 4
 ```
 
-## Step 3: A parser that knows * comes before +
+## Step 3: A Parser That Knows * Comes Before +
 
 Building trees by hand is slow work, so the parser builds them for you,
 like the grammar teacher on the [parser](concepts/parser.md) page who
@@ -280,7 +280,7 @@ BinaryOp *
 The first tree is the one you built by hand. In the second, the
 brackets pulled `+` down below `*`, so the addition happens first.
 
-## Step 4: Work out the answer
+## Step 4: Work Out the Answer
 
 Now walk the tree. `evaluate` looks at a node's kind. A number is just
 its value. A name is looked up in `variables`, a dictionary from names
@@ -334,7 +334,7 @@ print(evaluate(Parser(tokenize("x * x")).expression(), {"x": 7}))
 `/` always gives a decimal answer, like Pebble's `/` does, so
 `-24 / 5` is `-4.8`.
 
-## Step 5: Statements, and running a whole program
+## Step 5: Statements, and Running a Whole Program
 
 So far you've only had expressions, which give an answer. A statement
 does something instead, like an instruction on a to-do list (see
@@ -426,7 +426,7 @@ Assignment x
 Expected expression but found RIGHT_PAREN
 ```
 
-## The whole program
+## The Whole Program
 
 Here's everything together, with a demo at the bottom. Save it as
 `tiny_pebble.py` and run `python tiny_pebble.py`:
@@ -634,7 +634,7 @@ last line never ran. Pebble would catch that typo too, but earlier: its
 [semantic analyzer](concepts/analyzer.md) checks every name before the
 program starts, so Pebble wouldn't print anything at all.
 
-## Make it better
+## Make It Better
 
 Your language works, but Pebble does a lot more. Here are some things
 to try, with the Pebble pages that show how it does them:
