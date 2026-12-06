@@ -203,6 +203,8 @@ human-readable output you see on screen.
 
 ```mermaid
 graph TD
+    accTitle: How a stack trace is built
+    accDescr: main calls calculate() on line 9, calculate calls divide() on line 6, and divide hits an error on line 2. The VM then walks the frames from main to calculate, builds a list of TraceEntry records, and format_traceback turns that list into the output you see.
     A["main calls calculate() on line 9"] --> B["calculate calls divide() on line 6"]
     B --> C["divide hits error on line 2"]
     C --> D["VM walks frames: main -> calculate"]

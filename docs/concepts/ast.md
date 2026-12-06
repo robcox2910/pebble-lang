@@ -177,6 +177,11 @@ Program
     └── expression: Identifier("x")
 ```
 
+In words: the `Program` node has two children. The first is an `Assignment`
+whose name is `"x"` and whose value is a `BinaryOp`: `IntegerLiteral(1)` on the
+left, the operator `"+"` and `IntegerLiteral(2)` on the right. The second is a
+`PrintStatement` whose expression is `Identifier("x")`.
+
 The flat text has been transformed into a structured tree that the rest of the
 compiler can walk through, node by node.
 

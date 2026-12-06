@@ -326,6 +326,8 @@ When the VM executes an operator like `ADD`:
 
 ```mermaid
 flowchart TD
+    accTitle: How the VM decides what + means
+    accDescr: When the VM sees an ADD instruction, it asks whether the left operand is a class instance. If it is, and its class has __add__, the VM pushes a new frame and runs __add__, which returns the result to the caller's stack. Otherwise it uses the default behaviour for numbers or strings and pushes the result onto the stack.
     A[VM sees ADD instruction] --> B{Left operand is<br>class instance?}
     B -->|Yes| C{Class has<br>__add__?}
     B -->|No| D[Default behavior:<br>numbers or strings]

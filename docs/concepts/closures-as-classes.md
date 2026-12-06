@@ -274,6 +274,8 @@ its class equivalent:
 
 ```mermaid
 flowchart LR
+    accTitle: Closure pattern compared with class pattern
+    accDescr: Two chains side by side, matched step by step. The outer function is the same as the constructor. The captured variables are the same as the fields (self.field). The inner functions are the same as the methods (self.method). Returning fn1, fn2 is the same as the automatic dot access a class gives you.
     subgraph Closure["Closure Pattern"]
         A["Outer function"] --> B["Captured variables"]
         B --> C["Inner functions"]

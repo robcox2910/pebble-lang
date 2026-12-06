@@ -372,6 +372,8 @@ The type annotation system touches every stage of the compiler pipeline:
 
 ```mermaid
 graph LR
+    accTitle: How type annotations pass through the compiler
+    accDescr: Five stages in a row. The lexer turns -> into an ARROW token. The parser builds Parameter nodes with a type_annotation. The analyzer checks the type names against the built-in types and structs. The compiler emits CHECK_TYPE and stores param_types. The VM checks types while the program runs, at 5 checkpoints.
     A["Lexer<br/><code>-></code> → ARROW token"] --> B["Parser<br/>Parameter nodes<br/>with type_annotation"]
     B --> C["Analyzer<br/>Validates type names<br/>against built-ins + structs"]
     C --> D["Compiler<br/>Emits CHECK_TYPE<br/>Stores param_types"]

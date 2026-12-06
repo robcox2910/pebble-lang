@@ -329,6 +329,8 @@ VM doesn't need to know about inheritance at all. Here's the flow:
 
 ```mermaid
 sequenceDiagram
+    accTitle: How a method call finds its code when a class inherits
+    accDescr: For class Dog extends Animal, the compiler fills the function table: Dog.take_damage points at Animal's code, Dog.speak at Dog's override and Dog.fetch at Dog's own code. For rex.speak() the compiler emits CALL_INSTANCE_METHOD speak:0, and the VM looks up Dog.speak and runs it. For super.speak() inside Dog.speak, the compiler emits CALL Animal.speak, and the VM looks up and runs Animal's speak.
     participant Code as Your Code
     participant Compiler
     participant FuncTable as Function Table

@@ -182,6 +182,8 @@ interleaved rather than one finishing before the other starts.
 
 ```mermaid
 flowchart TD
+    accTitle: One turn of the event loop
+    accDescr: From the start, the loop moves spawned tasks into the ready queue and wakes sleeping tasks whose time has come. If no task is ready and none is sleeping, everything is done. If none is ready but some are sleeping, it fast-forwards to the next wake time. If a task is ready, it picks one and runs it until it awaits or finishes: a finished task resumes whoever was waiting for it, a sleep puts it on the sleeping queue, and awaiting another coroutine links the two tasks. Then the loop goes round again.
     START([Start]) --> DRAIN[Drain spawned tasks into ready queue]
     DRAIN --> WAKE[Wake sleeping tasks whose time has come]
     WAKE --> READY{Any tasks ready?}
@@ -214,6 +216,8 @@ The event loop is like a chef checking a to-do list:
 
 ```mermaid
 stateDiagram-v2
+    accTitle: The states a task moves through
+    accDescr: A task starts as Pending when it is created. The event loop picks it, so it becomes Running. From Running, an await sends it back to Pending, await sleep(n) makes it Sleeping (and back to Pending once the ticks have passed), return makes it Completed, and an error makes it Failed. Completed and Failed are the end.
     [*] --> Pending: Created
     Pending --> Running: Event loop picks task
     Running --> Pending: await (pauses)
