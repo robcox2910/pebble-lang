@@ -601,6 +601,8 @@ before looking for a `.pbl` file on disk.
 
 ```mermaid
 flowchart TD
+    accTitle: How import finds a standard library module
+    accDescr: For import "math", the resolver first asks: is it a stdlib module? If yes, its functions and constants are registered in the analyzer, the handlers are passed to the VM, and the VM sends each call to its Python handler. If not, it looks for a .pbl file: if one exists it is resolved as a file module, otherwise the error is module not found.
     A["import \"math\""] --> B{Stdlib module?}
     B -- Yes --> C[Register functions & constants in analyzer]
     B -- No --> D{.pbl file exists?}

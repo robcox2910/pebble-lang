@@ -28,6 +28,8 @@ Here's what happens at each step:
 
 ```mermaid
 graph TD
+    accTitle: What the lexer does with each character
+    accDescr: The lexer reads a character and asks what it is. A digit starts an INTEGER or FLOAT token. A quote starts a STRING token that runs to the closing quote. A letter or underscore starts a word, which becomes a keyword or an IDENTIFIER. A symbol is matched to an operator such as PLUS or LESS_EQUAL. A # skips the rest of the line. A space or tab is skipped. A newline becomes a NEWLINE token. Anything else is reported as an error.
     A[Read character] --> B{What is it?}
     B -->|digit| C[Collect digits → INTEGER or FLOAT token]
     B -->|quote| D[Collect until closing quote → STRING token]

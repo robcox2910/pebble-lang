@@ -353,6 +353,8 @@ Here's the flow as a diagram:
 
 ```mermaid
 sequenceDiagram
+    accTitle: How d.bark() runs
+    accDescr: For d.bark(), the compiler emits LOAD_NAME d, so the VM pushes the Dog instance onto the stack. Then the compiler emits CALL_INSTANCE_METHOD bark:0. The VM pops 0 arguments, pops the target Dog instance, looks up the Dog.bark function, binds self to the target, pushes a new frame and runs the method body.
     participant Code as Your Code
     participant Compiler
     participant VM

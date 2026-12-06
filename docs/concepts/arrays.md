@@ -135,6 +135,10 @@ is the first index to include and `stop` is the first index to *exclude*.
          result: [10, 30, 50]
 ```
 
+In words: `xs[1:4]` starts at index 1 and stops just before index 4, so it gives
+`[20, 30, 40]`. `xs[::2]` starts at the beginning and takes every second
+element, so it gives `[10, 30, 50]`.
+
 ```pebble
 let xs = [10, 20, 30, 40, 50]
 print(xs[1:3])   # prints: [20, 30]

@@ -510,6 +510,8 @@ runs), the **resolver** finds and checks every module:
 
 ```mermaid
 flowchart TD
+    accTitle: How the resolver handles an import
+    accDescr: For import "math.pbl", the resolver finds the path relative to the current file. If the module is already compiled, it uses the cached result. If importing it would go round in a circle, it stops with a circular import error. Otherwise it reads the file, lexes, parses, resolves nested imports, analyses and compiles it, notes the names it exports, caches the result, registers the names in the importer's scope and merges the module's functions, structs and top-level code into the CompiledProgram.
     A["import \"math.pbl\""] --> B[Resolve path relative to current file]
     B --> C{Already compiled?}
     C -- Yes --> D[Use cached result]

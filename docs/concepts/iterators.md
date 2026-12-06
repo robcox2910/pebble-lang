@@ -175,6 +175,8 @@ instructions; see [Compiler](compiler.md)):
 
 ```mermaid
 flowchart TD
+    accTitle: How a for loop asks an iterator for values
+    accDescr: The iterable is evaluated and GET_ITER turns it into an iterator. FOR_ITER asks for the next value: if there is one, the loop body runs and FOR_ITER asks again, when the iterator is exhausted, the loop exits.
     A[Evaluate iterable] --> B[GET_ITER]
     B --> C{FOR_ITER}
     C -->|has value| D[Run loop body]
@@ -201,6 +203,8 @@ When you call a generator function:
 
 ```mermaid
 stateDiagram-v2
+    accTitle: The life of a generator
+    accDescr: Calling gen() makes a Created generator. next() or a for loop makes it Running. A yield hands out a value and makes it Suspended, and the next next() makes it Running again. When it returns or reaches the end it is Exhausted, and that is the end.
     [*] --> Created: gen()
     Created --> Running: next() / for-iter
     Running --> Suspended: yield value

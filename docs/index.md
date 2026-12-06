@@ -92,6 +92,8 @@ assembly line in a factory:
 
 ```mermaid
 graph LR
+    accTitle: The stages of the Pebble compiler
+    accDescr: Source code goes through seven stages in a row: the lexer, the parser, the analyzer, the type checker, the compiler, the optimizer and finally the virtual machine, which runs it.
     A[Source Code] --> B[Lexer]
     B --> C[Parser]
     C --> D[Analyzer]
